@@ -14,12 +14,12 @@
 // window.FIREBASE_CONFIG are available to the module scripts that need them.
 
 window.FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBH6iLlzVI9YlG8Hd1IfEmmQklwHiliSW8",
+  authDomain: "kaushal-s-portfolio-c8cd9.firebaseapp.com",
+  projectId: "kaushal-s-portfolio-c8cd9",
+  storageBucket: "kaushal-s-portfolio-c8cd9.firebasestorage.app",
+  messagingSenderId: "797145304063",
+  appId: "1:797145304063:web:a2fa44dc88176fefcbf5ca"
 };
 
 // This stays false until you've replaced the placeholders above.

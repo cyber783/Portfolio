@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Development | Kaushal Rana</title>
+  <meta name="description" content="Web development work by Kaushal Rana (Cyber): responsive, animated websites built with HTML, CSS, JavaScript and Python.">
+  <meta property="og:title" content="Web Development | Kaushal Rana">
+  <meta property="og:description" content="Responsive, animated websites built with HTML, CSS, JavaScript and Python.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-boot-label="Web Development" data-domain="web">
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <div id="bootScreen">
+    <pre id="bootText"></pre>
+    <div class="boot-bar"><div class="boot-bar-fill" id="bootFill"></div></div>
+    <p id="bootPercent">0%</p>
+  </div>
+  <div id="scrollProgress"></div>
+  <canvas id="matrixRain"></canvas>
+
+  <header class="cyb">
+    <a href="index.html#home" class="logo">&lt;ECKR/&gt;</a>
+    <button id="menuBtn" class="menu-btn" aria-label="Open menu">☰</button>
+    <nav id="navLinks" class="nav-links">
+      <a href="index.html#about">About</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="index.html#certifications">Certifications</a>
+      <a href="index.html#work">Work</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-header reveal">
+      <p class="breadcrumb"><a href="index.html">Home</a> / Web Development</p>
+      <h1 class="glitch" data-text="Web Development">Web Development</h1>
+      <p class="tagline">Responsive, animated websites built from scratch with HTML, CSS and JavaScript, with a Python backend where needed.</p>
+      <div class="tag-row">
+        <span class="tag">HTML</span>
+        <span class="tag">CSS</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Python / Flask</span>
+        <span class="tag">Git &amp; GitHub</span>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="cards" id="projectCards">
+        <article>
+          <h3>This Portfolio <span class="status-badge progress">In Progress</span></h3>
+          <p>Built from scratch: HTML, CSS and JavaScript on the frontend, with a holographic AI assistant, a boot-sequence intro, scroll-reveal sections and a live matrix-rain background. A Python Flask backend is planned to power real AI responses. Version-controlled with Git and GitHub, and carried across devices on one shared repository.</p>
+          <a href="https://github.com/cyber783/Portfolio">View on GitHub</a>
+        </article>
+
+        <article>
+          <h3>To-Do List Web App <span class="status-badge planned">Planned</span></h3>
+          <p>A task manager with add, complete and delete actions, saved between visits using the browser's local storage. Built to practice DOM manipulation and state handling in plain JavaScript.</p>
+          <a href="#">Coming soon</a>
+        </article>
+
+        <!-- Add more web projects here as you build them -->
+      </div>
+    </section>
+  </main>
+
+  <section class="crosslinks reveal">
+    <h3>Explore other work</h3>
+    <div class="crosslinks-list">
+      <a href="software-development.html">Software Development</a>
+      <a href="cyber-security.html">Cyber Security</a>
+      <a href="graphic-design.html">Graphic Design</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; <span id="year">2026</span> Kaushal Rana. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="analytics-track.js"></script>
+  <script type="module" src="content-loader.js"></script>
+</body>
+</html>

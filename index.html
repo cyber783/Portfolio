@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaushal Rana | Portfolio</title>
+  <meta name="description" content="Portfolio of Kaushal Rana (Cyber): web development, software development, cyber security and graphic design.">
+  <meta property="og:title" content="Kaushal Rana | Portfolio">
+  <meta property="og:description" content="Web development, software development, cyber security and graphic design.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <div id="bootScreen">
+    <pre id="bootText"></pre>
+    <div class="boot-bar"><div class="boot-bar-fill" id="bootFill"></div></div>
+    <p id="bootPercent">0%</p>
+  </div>
+  <div id="scrollProgress"></div>
+  <canvas id="matrixRain"></canvas>
+
+  <header class="cyb">
+    <a href="#home" class="logo">&lt;ECKR/&gt;</a>
+    <button id="menuBtn" class="menu-btn" aria-label="Open menu">☰</button>
+    <nav id="navLinks" class="nav-links">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#certifications">Certifications</a>
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="home" class="hero">
+      <div class="hero-text">
+        <p class="small-title">Hello, I am</p>
+        <h1 class="glitch" data-text="Kaushal Rana">Kaushal Rana</h1>
+        <p class="subtitle" id="typedText"></p>
+        <a href="#work" class="btn">See my work</a>
+        <a href="#contact" class="btn btn-outline">Contact me</a>
+        <!-- This link expects a file named resume.pdf sitting in this same folder.
+             Add your resume PDF here and name it exactly "resume.pdf" to make this button work. -->
+        <a href="resume.pdf" class="btn btn-outline" download>Download Resume</a>
+      </div>
+
+      <div class="hero-robot">
+        <div class="hologram" id="hologram">
+          <svg viewBox="0 0 300 300" role="img" aria-label="Holographic AI assistant core">
+            <defs>
+              <radialGradient id="coreGradient" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#e6fff5"/>
+                <stop class="glow-stop" offset="40%" stop-color="#00e08a"/>
+                <stop offset="100%" stop-color="#00e08a" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="beamGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00e08a" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#00e08a" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <polygon points="110,290 190,290 225,150 75,150" fill="url(#beamGradient)"/>
+            <ellipse cx="150" cy="292" rx="70" ry="10" fill="#0c211a" stroke="#00e08a" stroke-width="2"/>
+
+            <ellipse class="ring ring-1" cx="150" cy="150" rx="110" ry="38" fill="none" stroke="#00e08a" stroke-width="1.5" opacity="0.5"/>
+            <ellipse class="ring ring-2" cx="150" cy="150" rx="85" ry="85" fill="none" stroke="#5be6ff" stroke-width="1" opacity="0.35"/>
+            <ellipse class="ring ring-3" cx="150" cy="150" rx="65" ry="24" fill="none" stroke="#00e08a" stroke-width="1.5" opacity="0.5"/>
+
+            <rect class="scanline" x="60" y="55" width="180" height="2" fill="#00e08a" opacity="0.6"/>
+            <circle id="hologramCore" class="core" cx="150" cy="150" r="32" fill="url(#coreGradient)"/>
+
+            <g class="orbit orbit-1"><circle r="3" cx="150" cy="150" transform="translate(95,0)" fill="#5be6ff"/></g>
+            <g class="orbit orbit-2"><circle r="2.5" cx="150" cy="150" transform="translate(-70,0)" fill="#00e08a"/></g>
+          </svg>
+        </div>
+        <p id="speech" class="speech">Press the button and I will say hello.</p>
+        <button id="talkBtn" class="btn"><span id="talkLabel">Talk to me</span></button>
+      </div>
+    </section>
+
+    <section class="stats-strip reveal">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number">4</span>
+          <span class="stat-label">Domains</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">7+</span>
+          <span class="stat-label">Languages &amp; Tools</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">4</span>
+          <span class="stat-label">Security Tools</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">Final Yr</span>
+          <span class="stat-label">BCA Student</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="reveal">
+      <h2>About me</h2>
+      <div id="aboutContent">
+        <p>I'm Kaushal Rana, known online as Cyber, based in Hazaribagh, Jharkhand. I work in ethical hacking, security analysis and network operations, with hands-on experience in intrusion detection, incident response and web application testing. I also enjoy graphic design and web development.</p>
+        <p>I am a BCA student passionate about technology, artificial intelligence, cyber security, robotics, and software development. I am continuously learning programming, AI, electronics, and automation to understand how technology works and build innovative real-world solutions. My goal is to become a skilled technology developer, turn creative ideas into practical projects, and contribute to the future of AI and robotics.</p>
+      </div>
+    </section>
+
+    <section id="skills" class="reveal">
+      <h2>Skills</h2>
+      <ul id="skillsList">
+        <li>C / C++</li>
+        <li>Java</li>
+        <li>Python</li>
+        <li>SQL</li>
+        <li>Ethical Hacking</li>
+        <li>Bug Bounty</li>
+        <li>Graphic Designing</li>
+      </ul>
+      <h3>Security tools</h3>
+      <ul id="toolsList">
+        <li>Burp Suite</li>
+        <li>Ettercap</li>
+        <li>SET (Social-Engineering Toolkit)</li>
+        <li>OWASP ZAP</li>
+      </ul>
+    </section>
+
+    <section id="certifications" class="reveal">
+      <h2>Certifications &amp; Achievements</h2>
+      <p class="section-intro">Training completed and hackathons I've taken part in.</p>
+      <div id="certsList" class="certs-list">
+        <article class="cert-item">
+          <h3>Ethical Hacking Training</h3>
+          <p class="cert-meta">Hackingflix &amp; Deepak Cyber Solution</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="work" class="reveal">
+      <h2>What I Do</h2>
+      <p class="section-intro">Four areas I work across, each with its own showcase.</p>
+      <div class="work-grid">
+        <a class="domain-card" href="web-development.html">
+          <span class="domain-icon">&lt;/&gt;</span>
+          <h3>Web Development</h3>
+          <p>Responsive, animated websites built with HTML, CSS, JavaScript and Python.</p>
+          <span class="domain-link">View work &rarr;</span>
+        </a>
+        <a class="domain-card" href="software-development.html">
+          <span class="domain-icon">{ }</span>
+          <h3>Software Development</h3>
+          <p>Scripts, tools and small systems in C/C++, Java and Python.</p>
+          <span class="domain-link">View work &rarr;</span>
+        </a>
+        <a class="domain-card" href="cyber-security.html">
+          <span class="domain-icon">&gt;_</span>
+          <h3>Cyber Security</h3>
+          <p>Ethical hacking, penetration testing and digital forensics.</p>
+          <span class="domain-link">View work &rarr;</span>
+        </a>
+        <a class="domain-card" href="graphic-design.html">
+          <span class="domain-icon">&#9670;</span>
+          <h3>Graphic Design</h3>
+          <p>Visual design work. Portfolio in progress.</p>
+          <span class="domain-link">View work &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="contact" class="reveal">
+      <h2>Contact</h2>
+      <p>
+        <a href="mailto:kaushalrana5160@gmail.com">kaushalrana5160@gmail.com</a> |
+        <a href="https://www.linkedin.com/in/kaushal-rana-55958b327">LinkedIn</a> |
+        <a href="https://github.com/cyber783">GitHub</a>
+      </p>
+      <!-- Add your phone number here only if you want it public: +91 9142251698 -->
+
+      <h3>Or send a message directly</h3>
+      <form id="contactForm" class="contact-form">
+        <label for="contactName">Name</label>
+        <input type="text" id="contactName" required>
+        <label for="contactEmail">Email</label>
+        <input type="email" id="contactEmail" required>
+        <label for="contactMessage">Message</label>
+        <textarea id="contactMessage" rows="4" required></textarea>
+        <button type="submit" class="btn">Send Message</button>
+        <p id="contactStatus" class="contact-status" hidden></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; <span id="year">2026</span> Kaushal Rana. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="analytics-track.js"></script>
+  <script type="module" src="content-loader.js"></script>
+  <script type="module" src="contact-form.js"></script>
+</body>
+</html>

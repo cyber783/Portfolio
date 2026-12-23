@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Kaushal Rana</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <canvas id="matrixRain"></canvas>
+
+  <!-- ============== NOT SIGNED IN: LOGIN SCREEN ============== -->
+  <div id="loginScreen" class="admin-login-wrap">
+    <form id="loginForm" class="admin-login-card">
+      <h1 class="glitch" data-text="Admin">Admin</h1>
+      <p class="tagline">Sign in with the one account you created in your Firebase console.</p>
+      <p id="setupWarning" class="admin-warning" hidden>
+        Firebase isn't configured yet. Open <code>firebase-config.js</code> and follow
+        <code>SETUP-GUIDE.txt</code> before this page will work.
+      </p>
+      <label for="email">Email</label>
+      <input type="email" id="email" required autocomplete="username">
+      <label for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password">
+      <button type="submit" class="btn">Sign In</button>
+      <p id="loginError" class="admin-error" hidden></p>
+    </form>
+  </div>
+
+  <!-- ============== SIGNED IN: DASHBOARD ============== -->
+  <div id="dashboard" class="admin-dashboard" hidden>
+    <header class="cyb admin-header">
+      <a href="index.html" class="logo">&lt;ECKR/&gt;</a>
+      <p class="admin-whoami">Signed in as <span id="whoami"></span></p>
+      <button id="signOutBtn" class="btn btn-outline">Sign Out</button>
+    </header>
+
+    <nav class="admin-tabs">
+      <button class="admin-tab active" data-tab="analytics">Analytics</button>
+      <button class="admin-tab" data-tab="content">Content</button>
+      <button class="admin-tab" data-tab="messages">Messages <span id="unreadBadge" class="unread-badge" hidden></span></button>
+    </nav>
+
+    <!-- ----- ANALYTICS TAB ----- -->
+    <section id="tab-analytics" class="admin-tab-panel">
+      <div class="admin-toolbar">
+        <button id="refreshAnalyticsBtn" class="btn">Refresh Data</button>
+        <p class="admin-note">Based on your most recent 500 recorded visits (plenty for a personal site).</p>
+      </div>
+
+      <div class="stats-grid admin-stats">
+        <div class="stat-item">
+          <span class="stat-number" id="statTotal">0</span>
+          <span class="stat-label">Visits Analyzed</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="statToday">0</span>
+          <span class="stat-label">Today</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="statWeek">0</span>
+          <span class="stat-label">Last 7 Days</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="statTopPage">—</span>
+          <span class="stat-label">Most Viewed Page</span>
+        </div>
+      </div>
+
+      <div class="admin-chart-grid">
+        <div class="admin-chart-card">
+          <h3>Visits — Last 14 Days</h3>
+          <canvas id="chartTimeline"></canvas>
+        </div>
+        <div class="admin-chart-card">
+          <h3>Views by Page</h3>
+          <canvas id="chartPages"></canvas>
+        </div>
+        <div class="admin-chart-card">
+          <h3>Device Type</h3>
+          <canvas id="chartDevice"></canvas>
+        </div>
+        <div class="admin-chart-card">
+          <h3>Browser</h3>
+          <canvas id="chartBrowser"></canvas>
+        </div>
+      </div>
+
+      <h3>Recent Visits</h3>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Page</th><th>When</th><th>Referrer</th><th>Device</th><th>Browser</th></tr>
+          </thead>
+          <tbody id="recentVisitsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ----- CONTENT TAB ----- -->
+    <section id="tab-content" class="admin-tab-panel" hidden>
+
+      <div class="admin-card">
+        <h3>About Me</h3>
+        <p class="admin-note">One paragraph per blank line. This replaces the About section on your homepage.</p>
+        <textarea id="aboutEditor" rows="6"></textarea>
+        <button id="saveAboutBtn" class="btn">Save About</button>
+        <span class="admin-save-status" id="aboutSaveStatus"></span>
+      </div>
+
+      <div class="admin-card">
+        <h3>Skills &amp; Tools</h3>
+        <p class="admin-note">One item per line.</p>
+        <div class="admin-two-col">
+          <div>
+            <label for="skillsEditor">Skills</label>
+            <textarea id="skillsEditor" rows="7"></textarea>
+          </div>
+          <div>
+            <label for="toolsEditor">Security Tools</label>
+            <textarea id="toolsEditor" rows="7"></textarea>
+          </div>
+        </div>
+        <button id="saveSkillsBtn" class="btn">Save Skills &amp; Tools</button>
+        <span class="admin-save-status" id="skillsSaveStatus"></span>
+      </div>
+
+      <div class="admin-card">
+        <h3>Projects</h3>
+        <p class="admin-note">Pick a domain page, then add or edit its project cards.</p>
+        <label for="domainSelect">Domain page</label>
+        <select id="domainSelect">
+          <option value="web">Web Development</option>
+          <option value="software">Software Development</option>
+          <option value="cyber">Cyber Security</option>
+          <option value="graphic">Graphic Design</option>
+        </select>
+
+        <div id="projectsList" class="admin-projects-list"></div>
+        <button id="addProjectBtn" class="btn btn-outline">+ Add New Project</button>
+      </div>
+
+      <div class="admin-card">
+        <h3>Certifications &amp; Achievements</h3>
+        <p class="admin-note">Shown on your homepage, under Skills. Training, courses, hackathons — whatever you want to list.</p>
+        <div id="certsEditorList" class="admin-projects-list"></div>
+        <button id="addCertBtn" class="btn btn-outline">+ Add New Certification</button>
+      </div>
+    </section>
+
+    <!-- ----- MESSAGES TAB ----- -->
+    <section id="tab-messages" class="admin-tab-panel" hidden>
+      <div class="admin-toolbar">
+        <button id="refreshMessagesBtn" class="btn">Refresh Messages</button>
+        <p class="admin-note">Messages sent through your homepage's contact form.</p>
+      </div>
+      <div id="messagesList" class="admin-messages-list"></div>
+    </section>
+  </div>
+
+  <template id="projectRowTemplate">
+    <div class="admin-project-row" data-doc-id="">
+      <label>Title</label>
+      <input type="text" class="proj-title">
+      <label>Description</label>
+      <textarea class="proj-description" rows="3"></textarea>
+      <div class="admin-two-col">
+        <div>
+          <label>Status</label>
+          <select class="proj-status">
+            <option value="">None</option>
+            <option value="progress">In Progress</option>
+            <option value="planned">Planned</option>
+          </select>
+        </div>
+        <div>
+          <label>Order (lower = first)</label>
+          <input type="number" class="proj-order" value="0">
+        </div>
+      </div>
+      <div class="admin-two-col">
+        <div>
+          <label>Link (optional)</label>
+          <input type="text" class="proj-link" placeholder="https://...">
+        </div>
+        <div>
+          <label>Link text</label>
+          <input type="text" class="proj-link-text" placeholder="View project">
+        </div>
+      </div>
+      <div class="admin-project-row-actions">
+        <button type="button" class="btn proj-save">Save</button>
+        <button type="button" class="btn btn-outline proj-delete">Delete</button>
+        <span class="admin-save-status proj-status-msg"></span>
+      </div>
+    </div>
+  </template>
+
+  <template id="certRowTemplate">
+    <div class="admin-project-row" data-doc-id="">
+      <label>Title</label>
+      <input type="text" class="cert-title" placeholder="e.g. Ethical Hacking Training">
+      <div class="admin-two-col">
+        <div>
+          <label>Issuer</label>
+          <input type="text" class="cert-issuer" placeholder="e.g. Hackingflix">
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="text" class="cert-date" placeholder="e.g. 2025">
+        </div>
+      </div>
+      <div class="admin-two-col">
+        <div>
+          <label>Link (optional, to view/verify)</label>
+          <input type="text" class="cert-link" placeholder="https://...">
+        </div>
+        <div>
+          <label>Order (lower = first)</label>
+          <input type="number" class="cert-order" value="0">
+        </div>
+      </div>
+      <div class="admin-project-row-actions">
+        <button type="button" class="btn cert-save">Save</button>
+        <button type="button" class="btn btn-outline cert-delete">Delete</button>
+        <span class="admin-save-status cert-status-msg"></span>
+      </div>
+    </div>
+  </template>
+
+  <script src="script.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

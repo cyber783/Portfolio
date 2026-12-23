@@ -1,0 +1,186 @@
+============================================================
+ SETUP GUIDE — Admin Dashboard & Visitor Analytics
+ (for Kaushal Rana's portfolio: admin.html)
+============================================================
+
+Your portfolio files alone CANNOT see visitors or save edits — plain
+HTML/CSS/JS files have no memory of their own. The admin dashboard
+you now have (admin.html) talks to a free Google service called
+Firebase, which acts as the real backend: a database to store visits
+and content, and a login system so only you can get into the
+dashboard. Everything below is a ONE-TIME setup, done entirely in
+your web browser, no coding needed. It takes about 10-15 minutes.
+
+Do these steps IN ORDER.
+
+
+------------------------------------------------------------
+STEP 1 — Create your free Firebase project
+------------------------------------------------------------
+1. Go to https://console.firebase.google.com
+2. Sign in with any Google account (a normal Gmail account is fine).
+3. Click "Add project" (or "Create a project").
+4. Give it any name, e.g. "kaushal-portfolio".
+5. You can turn OFF Google Analytics for this project when asked —
+   you don't need it; your own dashboard will track visits instead.
+6. Click "Create project" and wait for it to finish.
+
+
+------------------------------------------------------------
+STEP 2 — Register a "web app" and get your config keys
+------------------------------------------------------------
+1. On your new project's home screen, click the "</>" icon
+   (it means "add a web app").
+2. Give the app any nickname, e.g. "portfolio-site".
+3. You do NOT need "Firebase Hosting" checked — leave it unchecked,
+   since you're already hosting through GitHub.
+4. Click "Register app". Firebase will show you a code block that
+   looks like this:
+
+     const firebaseConfig = {
+       apiKey: "AIzaSyD...........",
+       authDomain: "kaushal-portfolio-xxxxx.firebaseapp.com",
+       projectId: "kaushal-portfolio-xxxxx",
+       storageBucket: "kaushal-portfolio-xxxxx.appspot.com",
+       messagingSenderId: "123456789012",
+       appId: "1:123456789012:web:abcdef1234567890"
+     };
+
+5. Copy each of those six values into the file "firebase-config.js"
+   in your portfolio folder, replacing the "YOUR_..." placeholders.
+   Keep the quote marks exactly as they are.
+6. Save the file. That's the only file you need to hand-edit.
+
+
+------------------------------------------------------------
+STEP 3 — Turn on Authentication (your login) and create your account
+------------------------------------------------------------
+1. In the left sidebar of the Firebase console, click "Build" ->
+   "Authentication".
+2. Click "Get started".
+3. Under "Sign-in method", click "Email/Password", turn it ON, and
+   click "Save".
+4. Go to the "Users" tab (still inside Authentication) and click
+   "Add user".
+5. Type the email and password YOU want to log into admin.html with.
+   This does not need to be your real Gmail — pick any email-shaped
+   text and a strong password. This is the only account that will
+   ever exist for this project, because admin.html has no public
+   "sign up" button — only a login form.
+6. (Optional, for extra safety) Once created, click on your new user
+   and copy its "User UID" — a long string of letters and numbers.
+   You can use this in Step 4's optional hardening step.
+
+
+------------------------------------------------------------
+STEP 4 — Turn on Firestore (the database) and paste in the security rules
+------------------------------------------------------------
+1. In the left sidebar, click "Build" -> "Firestore Database".
+2. Click "Create database".
+3. Choose a location close to you (any is fine) and click Next.
+4. Choose "Start in production mode" and click "Create".
+5. Once it's created, click the "Rules" tab at the top.
+6. Delete everything in the box, and paste in the ENTIRE contents of
+   the file "firestore.rules" from your portfolio folder.
+7. Click "Publish".
+
+This is the step that makes your dashboard actually secure — these
+rules run on Firebase's own servers, so they're enforced no matter
+what anyone's browser tries to do. Without this step, your database
+would either reject everything (nothing works) or accept anything
+from anyone (unsafe) — so don't skip it.
+
+IF YOU ALREADY DID STEP 4 BEFORE: the rules file now also covers two
+new collections — "certifications" (for the Certifications &
+Achievements section) and "messages" (for the contact form). Go back
+to the Rules tab and re-paste the full, updated firestore.rules file,
+then click "Publish" again — otherwise the Certifications editor and
+the contact form will show errors instead of working.
+
+
+------------------------------------------------------------
+STEP 5 — Open your admin dashboard
+------------------------------------------------------------
+1. Open your portfolio folder with Live Server, same as always.
+2. Go to admin.html (e.g. right-click it in VS Code -> "Open with
+   Live Server").
+3. Sign in with the email and password you created in Step 3.
+4. You're in. The Analytics tab will say "No visits recorded yet"
+   until real visitors (or you, browsing your own site in another
+   tab) load a page. The Content tab lets you edit your About text,
+   Skills, Certifications, and every domain page's project cards. The
+   Messages tab shows anything sent through your homepage's contact
+   form.
+
+
+------------------------------------------------------------
+WHAT EACH PART OF THE DASHBOARD DOES
+------------------------------------------------------------
+
+ANALYTICS TAB
+  - Visits Analyzed / Today / Last 7 Days / Most Viewed Page:
+    quick-glance numbers, based on your most recent 500 recorded
+    visits (more than enough for a personal portfolio).
+  - "Visits — Last 14 Days" chart: a line graph of daily traffic.
+  - "Views by Page" chart: which of your 5 pages gets looked at most.
+  - "Device Type" / "Browser" charts: rough split of mobile vs
+    desktop, and which browsers people use.
+  - Recent Visits table: the last 50 visits, with page, time,
+    referrer (where they came from), device and browser. No names,
+    emails, or exact locations are ever recorded — just the same
+    basic, anonymous technical details most analytics tools use.
+
+CONTENT TAB
+  - About Me: edit your bio text directly. Leave a blank line
+    between paragraphs. Press "Save About" and your live homepage
+    updates immediately for every visitor.
+  - Skills & Tools: one skill or tool per line in each box.
+  - Projects: pick a domain (Web Development / Software Development /
+    Cyber Security / Graphic Design) from the dropdown. You'll see
+    every project card for that page, editable right there — title,
+    description, status (In Progress / Planned / none), an optional
+    link, link text, and a display order number (lower numbers show
+    first). Click "Save" on a card to update it, or "+ Add New
+    Project" to create a new one from scratch. "Delete" removes a
+    card for good (it asks you to confirm first).
+  - Certifications & Achievements: same idea as Projects, but for your
+    homepage's Certifications section — title, issuer, date, an
+    optional link to view/verify it, and a display order number.
+    Shows up on your homepage between Skills and Work.
+
+MESSAGES TAB
+  - Every message sent through your homepage's "Or send a message
+    directly" contact form lands here — name, email, message, and
+    when it was sent. New, unread ones are highlighted and counted in
+    a small badge on the tab itself. "Mark read" / "Mark unread"
+    toggles that status; "Delete" removes a message for good. Click
+    "Refresh Messages" to check for new ones without reloading the
+    page. The sender's email isn't a mailto link on purpose — just
+    copy it if you want to reply.
+
+Everything you change here updates the LIVE site instantly — no
+re-uploading files, no waiting. If you ever go back to hand-editing
+the HTML files directly instead, that still works too — the
+dashboard only takes over a section once you've actually saved
+something into it through here.
+
+
+------------------------------------------------------------
+IMPORTANT NOTES
+------------------------------------------------------------
+- FREE TIER: Firebase's free "Spark" plan gives you 50,000 database
+  reads and 20,000 writes per day, and 1 GB of storage. A personal
+  portfolio will use a tiny fraction of that — you will not be asked
+  for a credit card for any of this.
+- admin.html is NOT linked from anywhere on your public site (no
+  visitor will stumble onto it by clicking around) — but it is still
+  a real, working page at that address, so the REAL protection is the
+  Firebase login, not the fact that it's unlinked. Don't rely on
+  "nobody will find the URL" as your only safety net.
+- If you ever suspect your password leaked, go to Authentication ->
+  Users in the Firebase console and change it there.
+- Don't skip Step 4 (Firestore Rules). Without real rules published,
+  Firestore either blocks every request (dashboard looks broken) or
+  — if you ever left it in "test mode" — allows anyone who finds your
+  config keys to read or write your data. The rules in
+  firestore.rules give you the safe version of both reads and writes.

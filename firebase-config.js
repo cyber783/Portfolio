@@ -26,4 +26,4 @@ window.FIREBASE_CONFIG = {
 // All the Firebase-powered scripts check this first, so an unconfigured
 // site never shows errors to visitors — it just quietly uses the
 // hardcoded fallback content you already have, exactly like before.
-window.FIREBASE_READY = window.FIREBASE_CONFIG.apiKey !== "AIzaSyBH6iLlzVI9YlG8Hd1IfEmmQklwHiliSW8";
+window.FIREBASE_READY = window.FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";

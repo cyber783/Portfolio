@@ -19,11 +19,12 @@ window.FIREBASE_CONFIG = {
   projectId: "kaushal-s-portfolio-c8cd9",
   storageBucket: "kaushal-s-portfolio-c8cd9.firebasestorage.app",
   messagingSenderId: "797145304063",
-  appId: "1:797145304063:web:a2fa44dc88176fefcbf5ca"
+  appId: "1:797145304063:web:a2fa44dc88176fefcbf5ca",
+  measurementId: "G-D7BT65ZS2H"
 };
 
 // This stays false until you've replaced the placeholders above.
 // All the Firebase-powered scripts check this first, so an unconfigured
 // site never shows errors to visitors — it just quietly uses the
 // hardcoded fallback content you already have, exactly like before.
-window.FIREBASE_READY = window.FIREBASE_CONFIG.apiKey !== "AIzaSyBH6iLlzVI9YlG8Hd1IfEmmQklwHiliSW8";
+window.FIREBASE_READY = window.FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";

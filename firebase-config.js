@@ -12,6 +12,8 @@
 //
 // This file is loaded as a plain <script> (not a module) so the values on
 // window.FIREBASE_CONFIG are available to the module scripts that need them.
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
 
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyBH6iLlzVI9YlG8Hd1IfEmmQklwHiliSW8",

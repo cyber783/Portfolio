@@ -276,6 +276,14 @@ article:hover { box-shadow: 0 0 18px var(--accent); transform: translateY(-4px);
   text-shadow: 0 0 10px var(--accent);
 }
 .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-number-text {
+  font-size: 15px;
+  font-weight: normal;
+  color: var(--text);
+  text-shadow: none;
+  display: block;
+  word-break: break-word;
+}
 
 /* ===== WORK OVERVIEW (homepage "What I Do" grid) ===== */
 .work-grid {
@@ -501,6 +509,16 @@ footer { text-align: center; padding: 30px 24px; color: var(--muted); border-top
 .admin-warning code { color: var(--glitch-a); }
 .admin-error { color: var(--glitch-a); font-size: 13px; }
 
+.admin-auth-checking {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 80px auto 0;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
 .admin-dashboard { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
 .admin-header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .admin-whoami { color: var(--muted); font-size: 13px; margin-left: auto; margin-right: 12px; }
@@ -610,3 +628,15 @@ footer { text-align: center; padding: 30px 24px; color: var(--muted); border-top
 @media (max-width: 700px) {
   .admin-whoami { margin-left: 0; width: 100%; order: 3; }
 }
+
+/* ===== 2026 refresh ===== */
+[hidden] { display: none !important; }
+.hero-photo { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 2px solid var(--accent); }
+.hero-pitch { max-width: 46ch; color: var(--muted); }
+.hologram { cursor: pointer; }
+.proj-meta { font-size: 13px; color: var(--muted); }
+.proj-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-small { padding: 6px 14px; font-size: 13px; }
+.skill-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.also-line { color: var(--muted); }
+.hp-field { position: absolute; left: -9999px; }

@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kaushal Rana | Portfolio</title>
-  <meta name="description" content="Portfolio of Kaushal Rana (Cyber): web development, software development, cyber security and graphic design.">
-  <meta property="og:title" content="Kaushal Rana | Portfolio">
-  <meta property="og:description" content="Web development, software development, cyber security and graphic design.">
+  <title>Kaushal Rana | Cybersecurity &amp; Web Developer</title>
+  <meta name="description" content="Kaushal Rana: cybersecurity and web developer. Projects, skills and contact.">
+  <meta property="og:title" content="Kaushal Rana | Cybersecurity &amp; Web Developer">
+  <meta property="og:description" content="Security testing and web projects by Kaushal Rana.">
   <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="https://cyber783.github.io/Portfolio/og-image.png">
+  <meta property="og:url" content="https://cyber783.github.io/Portfolio/">
   <link rel="stylesheet" href="style.css">
+  <noscript><style>#bootScreen{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
-<body>
+<body data-domain="home">
   <a href="#main" class="skip-link">Skip to content</a>
 
   <div id="bootScreen">
@@ -26,10 +29,10 @@
     <a href="#home" class="logo">&lt;ECKR/&gt;</a>
     <button id="menuBtn" class="menu-btn" aria-label="Open menu">☰</button>
     <nav id="navLinks" class="nav-links">
+      <a href="#work">Projects</a>
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
       <a href="#certifications">Certifications</a>
-      <a href="#work">Work</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
@@ -37,18 +40,18 @@
   <main id="main">
     <section id="home" class="hero">
       <div class="hero-text">
-        <p class="small-title">Hello, I am</p>
+        <img id="heroPhoto" class="hero-photo" src="photo.jpg" alt="Kaushal Rana" hidden>
+        <p class="small-title">Final-year BCA student &middot; Hazaribagh, Jharkhand</p>
         <h1 class="glitch" data-text="Kaushal Rana">Kaushal Rana</h1>
-        <p class="subtitle" id="typedText"></p>
-        <a href="#work" class="btn">See my work</a>
-        <a href="#contact" class="btn btn-outline">Contact me</a>
-        <!-- This link expects a file named resume.pdf sitting in this same folder.
-             Add your resume PDF here and name it exactly "resume.pdf" to make this button work. -->
-        <a href="resume.pdf" class="btn btn-outline" download>Download Resume</a>
+        <p class="subtitle">Cybersecurity &amp; Web Developer</p>
+        <p class="hero-pitch">I test web apps for security flaws and build websites with security in mind.</p>
+        <a href="#work" class="btn">View Projects</a>
+        <!-- Appears on its own once Kaushal_Rana_Resume.pdf is in this folder. -->
+        <a id="resumeBtn" href="Kaushal_Rana_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener" hidden>Download Resume</a>
       </div>
 
       <div class="hero-robot">
-        <div class="hologram" id="hologram">
+        <div class="hologram" id="hologram" role="button" tabindex="0" aria-label="Play or stop the assistant greeting">
           <svg viewBox="0 0 300 300" role="img" aria-label="Holographic AI assistant core">
             <defs>
               <radialGradient id="coreGradient" cx="50%" cy="50%" r="50%">
@@ -76,29 +79,32 @@
             <g class="orbit orbit-2"><circle r="2.5" cx="150" cy="150" transform="translate(-70,0)" fill="#00e08a"/></g>
           </svg>
         </div>
-        <p id="speech" class="speech">Press the button and I will say hello.</p>
-        <button id="talkBtn" class="btn"><span id="talkLabel">Talk to me</span></button>
+        <p id="speech" class="speech">Tap the hologram to hear my assistant.</p>
       </div>
     </section>
 
-    <section class="stats-strip reveal">
-      <div class="stats-grid">
-        <div class="stat-item">
-          <span class="stat-number">4</span>
-          <span class="stat-label">Domains</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">7+</span>
-          <span class="stat-label">Languages &amp; Tools</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">4</span>
-          <span class="stat-label">Security Tools</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">Final Yr</span>
-          <span class="stat-label">BCA Student</span>
-        </div>
+    <section id="work" class="reveal">
+      <h2>Projects</h2>
+      <div class="cards" id="projectCards">
+        <article>
+          <h3>VIDYA &mdash; Security Testing</h3>
+          <p>A study helper for Classes 6&ndash;12 with a teacher tool, built for a hackathon. My job is to find security problems and review the website.</p>
+          <p class="proj-meta"><strong>Tech:</strong> Kali Linux</p>
+          <p class="proj-meta"><strong>My role:</strong> Security tester and website reviewer</p>
+          <div class="proj-links"><a class="btn btn-small" href="https://edu-tech-2222.vercel.app" target="_blank" rel="noopener">Live demo</a></div>
+        </article>
+        <article>
+          <h3>Portfolio with Admin Dashboard</h3>
+          <p>This site, plus a private dashboard to edit content, see visitor analytics and read messages.</p>
+          <p class="proj-meta"><strong>Tech:</strong> HTML, CSS, JavaScript, Firebase Auth, Firestore, GitHub Pages</p>
+          <p class="proj-meta"><strong>My role:</strong> Chose the features, set up Firebase and deployed it, with AI assistance</p>
+          <div class="proj-links"><a class="btn btn-small" href="https://github.com/cyber783/Portfolio" target="_blank" rel="noopener">GitHub</a></div>
+        </article>
+        <article>
+          <h3>Digital Forensics Investigation</h3>
+          <p>Examined file and disk evidence and mapped open-source information.</p>
+          <p class="proj-meta"><strong>Tech:</strong> Autopsy, Maltego</p>
+        </article>
       </div>
     </section>
 
@@ -112,22 +118,13 @@
 
     <section id="skills" class="reveal">
       <h2>Skills</h2>
-      <ul id="skillsList">
-        <li>C / C++</li>
-        <li>Java</li>
-        <li>Python</li>
-        <li>SQL</li>
-        <li>Ethical Hacking</li>
-        <li>Bug Bounty</li>
-        <li>Graphic Designing</li>
-      </ul>
-      <h3>Security tools</h3>
-      <ul id="toolsList">
-        <li>Burp Suite</li>
-        <li>Ettercap</li>
-        <li>SET (Social-Engineering Toolkit)</li>
-        <li>OWASP ZAP</li>
-      </ul>
+      <div class="skill-groups">
+        <div><h3>Security</h3><ul id="toolsList"><li>Burp Suite</li><li>OWASP ZAP</li><li>Ettercap</li><li>SET</li><li>Autopsy</li><li>Maltego</li></ul></div>
+        <div><h3>Languages</h3><ul id="languagesList"><li>Python</li><li>C / C++</li><li>Java</li><li>SQL</li></ul></div>
+        <div><h3>Web</h3><ul id="webList"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></div>
+        <div><h3>Platforms</h3><ul id="platformsList"><li>Kali Linux</li><li>Linux shell scripting</li><li>Git &amp; GitHub</li><li>Firebase</li></ul></div>
+      </div>
+      <p><a href="cyber-security.html">See the security tools in use &rarr;</a></p>
     </section>
 
     <section id="certifications" class="reveal">
@@ -141,35 +138,28 @@
       </div>
     </section>
 
-    <section id="work" class="reveal">
-      <h2>What I Do</h2>
-      <p class="section-intro">Four areas I work across, each with its own showcase.</p>
+    <section id="writeups" class="reveal" hidden>
+      <h2>Write-ups</h2>
+      <div class="cards" id="writeupCards"></div>
+    </section>
+
+    <section id="areas" class="reveal">
+      <h2>Focus</h2>
       <div class="work-grid">
-        <a class="domain-card" href="web-development.html">
-          <span class="domain-icon">&lt;/&gt;</span>
-          <h3>Web Development</h3>
-          <p>Responsive, animated websites built with HTML, CSS, JavaScript and Python.</p>
-          <span class="domain-link">View work &rarr;</span>
-        </a>
-        <a class="domain-card" href="software-development.html">
-          <span class="domain-icon">{ }</span>
-          <h3>Software Development</h3>
-          <p>Scripts, tools and small systems in C/C++, Java and Python.</p>
-          <span class="domain-link">View work &rarr;</span>
-        </a>
         <a class="domain-card" href="cyber-security.html">
           <span class="domain-icon">&gt;_</span>
           <h3>Cyber Security</h3>
           <p>Ethical hacking, penetration testing and digital forensics.</p>
           <span class="domain-link">View work &rarr;</span>
         </a>
-        <a class="domain-card" href="graphic-design.html">
-          <span class="domain-icon">&#9670;</span>
-          <h3>Graphic Design</h3>
-          <p>Visual design work. Portfolio in progress.</p>
+        <a class="domain-card" href="web-development.html">
+          <span class="domain-icon">&lt;/&gt;</span>
+          <h3>Web Development</h3>
+          <p>Responsive websites built with HTML, CSS and JavaScript.</p>
           <span class="domain-link">View work &rarr;</span>
         </a>
       </div>
+      <p class="also-line">Also: <a href="software-development.html">Software development</a> &middot; <span id="alsoDesign">Graphic design</span></p>
     </section>
 
     <section id="contact" class="reveal">
@@ -183,6 +173,7 @@
 
       <h3>Or send a message directly</h3>
       <form id="contactForm" class="contact-form">
+        <div class="hp-field" aria-hidden="true"><label for="contactWebsite">Leave this empty</label><input type="text" id="contactWebsite" tabindex="-1" autocomplete="off"></div>
         <label for="contactName">Name</label>
         <input type="text" id="contactName" required>
         <label for="contactEmail">Email</label>

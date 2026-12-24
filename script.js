@@ -27,48 +27,26 @@ if (bootScreen) {
   const bootFill = document.getElementById("bootFill");
   const bootPercent = document.getElementById("bootPercent");
 
-  function runBootSequence() {
-    if (reduceMotion) {
-      if (bootFill) bootFill.style.width = "100%";
-      if (bootPercent) bootPercent.textContent = "100%";
-      bootScreen.classList.add("hide");
-      return;
-    }
-    const totalChars = bootLines.reduce((sum, line) => sum + line.length, 0);
-    let typedChars = 0;
-    let lineIndex = 0;
-    let charIndex = 0;
+  // Under one second, and only on the first page of a visit.
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem("booted") === "1";
+    sessionStorage.setItem("booted", "1");
+  } catch (err) { /* storage blocked: just show it */ }
 
-    function updateProgress() {
-      if (!bootFill || !bootPercent) return;
-      const pct = Math.min(100, Math.round((typedChars / totalChars) * 100));
+  if (reduceMotion || seen) {
+    bootScreen.remove();
+  } else {
+    bootText.textContent = bootLines.join("\n");
+    const start = performance.now();
+    (function tick(now) {
+      const pct = Math.max(0, Math.min(100, Math.round(((now - start) / 600) * 100)));
       bootFill.style.width = pct + "%";
       bootPercent.textContent = pct + "%";
-    }
-
-    function typeLine() {
-      if (lineIndex >= bootLines.length) {
-        updateProgress();
-        setTimeout(() => bootScreen.classList.add("hide"), 500);
-        return;
-      }
-      const currentLine = bootLines[lineIndex];
-      if (charIndex < currentLine.length) {
-        bootText.textContent += currentLine[charIndex];
-        charIndex++;
-        typedChars++;
-        updateProgress();
-        setTimeout(typeLine, 30);
-      } else {
-        bootText.textContent += "\n";
-        lineIndex++;
-        charIndex = 0;
-        setTimeout(typeLine, 200);
-      }
-    }
-    typeLine();
+      if (pct < 100) requestAnimationFrame(tick);
+    })(start);
+    setTimeout(() => bootScreen.classList.add("hide"), 700);
   }
-  runBootSequence();
 }
 
 // ===== BACKGROUND MATRIX RAIN EFFECT (every page) =====
@@ -103,25 +81,6 @@ if (canvas) {
     });
   }
   if (!reduceMotion) setInterval(drawRain, 50);
-}
-
-// ===== TYPEWRITER SUBTITLE (homepage only) =====
-const typedEl = document.getElementById("typedText");
-if (typedEl) {
-  const fullText = "Web Developer · Software Developer · Cyber Security";
-  if (reduceMotion) {
-    typedEl.textContent = fullText;
-  } else {
-    let typeIndex = 0;
-    function typeNextChar() {
-      if (typeIndex < fullText.length) {
-        typedEl.textContent += fullText[typeIndex];
-        typeIndex++;
-        setTimeout(typeNextChar, 70);
-      }
-    }
-    typeNextChar();
-  }
 }
 
 // ===== MOBILE MENU TOGGLE (every page) =====
@@ -160,25 +119,21 @@ if (reduceMotion) {
 
 // ===== HOLOGRAM (homepage only — guarded, since other pages have no hologram) =====
 const hologram = document.getElementById("hologram");
-const talkBtn = document.getElementById("talkBtn");
-if (hologram && talkBtn) {
-  const talkLabel = document.getElementById("talkLabel");
+if (hologram) {
   const speech = document.getElementById("speech");
   const botMessage = "Hi! I am the assistant for this portfolio. Ask me about the projects and skills you see here.";
   let stopTimer = null;
 
   function startTalking() {
     hologram.classList.add("talking");
-    talkLabel.textContent = "Stop";
     speech.textContent = botMessage;
     speech.style.color = "#e6fff5";
   }
   function stopTalking() {
     hologram.classList.remove("talking");
-    talkLabel.textContent = "Talk to me";
     if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
   }
-  talkBtn.addEventListener("click", () => {
+  function toggleTalk() {
     if (hologram.classList.contains("talking")) {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       stopTalking();
@@ -195,7 +150,25 @@ if (hologram && talkBtn) {
       hasVoice = true;
     }
     stopTimer = setTimeout(stopTalking, hasVoice ? 20000 : 4500);
+  }
+  hologram.addEventListener("click", toggleTalk);
+  hologram.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTalk(); }
   });
+}
+
+// ===== RESUME + PHOTO (shown only when the files really exist) =====
+const resumeBtn = document.getElementById("resumeBtn");
+if (resumeBtn) {
+  fetch(resumeBtn.getAttribute("href"), { method: "HEAD" })
+    .then((res) => { if (res.ok) resumeBtn.hidden = false; })
+    .catch(() => {});
+}
+const heroPhoto = document.getElementById("heroPhoto");
+if (heroPhoto) {
+  const showPhoto = () => { if (heroPhoto.naturalWidth) heroPhoto.hidden = false; };
+  heroPhoto.addEventListener("load", showPhoto);
+  if (heroPhoto.complete) showPhoto();
 }
 
 // ===== FOOTER YEAR (every page) =====

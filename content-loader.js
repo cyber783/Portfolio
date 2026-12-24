@@ -40,19 +40,17 @@ import { getFirestore, doc, getDoc, collection, query, where, orderBy, getDocs }
     } catch (err) { /* keep fallback */ }
   }
 
-  // ----- Skills + Tools lists (homepage only) -----
-  const skillsEl = document.getElementById("skillsList");
-  const toolsEl = document.getElementById("toolsList");
-  if (skillsEl || toolsEl) {
+  // ----- Skill groups (homepage only) -----
+  if (document.getElementById("toolsList")) {
     try {
       const snap = await getDoc(doc(db, "content", "skills"));
       if (snap.exists()) {
         const data = snap.data();
-        if (skillsEl && Array.isArray(data.skills) && data.skills.length) {
-          skillsEl.innerHTML = data.skills.map(s => `<li>${escapeHtml(s)}</li>`).join("");
-        }
-        if (toolsEl && Array.isArray(data.tools) && data.tools.length) {
-          toolsEl.innerHTML = data.tools.map(t => `<li>${escapeHtml(t)}</li>`).join("");
+        for (const key of ["tools", "languages", "web", "platforms"]) {
+          const el = document.getElementById(key + "List");
+          if (el && Array.isArray(data[key]) && data[key].length) {
+            el.innerHTML = data[key].map(v => `<li>${escapeHtml(v)}</li>`).join("");
+          }
         }
       }
     } catch (err) { /* keep fallback */ }
@@ -82,36 +80,58 @@ import { getFirestore, doc, getDoc, collection, query, where, orderBy, getDocs }
     </article>`;
   }
 
-  // ----- Project cards (domain pages only) -----
+  // ----- Project cards (homepage and domain pages) -----
+  // Filter by domain only and sort here: filtering AND ordering inside the
+  // query would need a hand-made Firestore index, and fail without one.
+  async function fetchProjects(domain) {
+    const snap = await getDocs(query(collection(db, "projects"), where("domain", "==", domain)));
+    return snap.docs.map(d => d.data())
+      .filter(p => p.status !== "planned")          // unfinished work stays private
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+  }
+
   const cardsEl = document.getElementById("projectCards");
-  const domain = document.body.dataset.domain; // set on each domain page's <body>
+  const domain = document.body.dataset.domain;
   if (cardsEl && domain) {
     try {
-      const q = query(
-        collection(db, "projects"),
-        where("domain", "==", domain),
-        orderBy("order", "asc")
-      );
-      const snap = await getDocs(q);
-      if (!snap.empty) {
-        cardsEl.innerHTML = snap.docs.map(d => renderProjectCard(d.data())).join("");
-      }
+      const items = await fetchProjects(domain);
+      if (items.length) cardsEl.innerHTML = items.map(renderProjectCard).join("");
     } catch (err) { /* keep fallback */ }
   }
 
+  const writeupCards = document.getElementById("writeupCards");
+  if (writeupCards) {
+    try {
+      const items = await fetchProjects("writeup");
+      if (items.length) {
+        writeupCards.innerHTML = items.map(renderProjectCard).join("");
+        const section = document.getElementById("writeups");
+        section.hidden = false;
+        section.classList.add("visible");
+      }
+    } catch (err) { /* section stays hidden */ }
+  }
+
+  const alsoDesign = document.getElementById("alsoDesign");
+  if (alsoDesign) {
+    try {
+      if ((await fetchProjects("graphic")).length) {
+        alsoDesign.innerHTML = '<a href="graphic-design.html">Graphic design</a>';
+      }
+    } catch (err) { /* stays plain text */ }
+  }
+
   function renderProjectCard(p) {
-    const badge = p.status === "progress"
-      ? '<span class="status-badge progress">In Progress</span>'
-      : p.status === "planned"
-        ? '<span class="status-badge planned">Planned</span>'
-        : "";
-    const link = p.link
-      ? `<a href="${escapeAttr(p.link)}">${p.linkText ? escapeHtml(p.linkText) : "View project"}</a>`
-      : "";
+    const badge = p.status === "progress" ? '<span class="status-badge progress">In Progress</span>' : "";
+    const meta = (label, value) => value
+      ? `<p class="proj-meta"><strong>${label}:</strong> ${escapeHtml(value)}</p>` : "";
+    const button = (url, text, extra) => url
+      ? `<a class="btn btn-small ${extra}" href="${escapeAttr(url)}" target="_blank" rel="noopener">${escapeHtml(text)}</a>` : "";
     return `<article>
       <h3>${escapeHtml(p.title || "Untitled project")} ${badge}</h3>
       <p>${escapeHtml(p.description || "")}</p>
-      ${link}
+      ${meta("Tech", p.tech)}${meta("My role", p.role)}
+      <div class="proj-links">${button(p.link, p.linkText || "View project", "")}${button(p.link2, p.link2Text || "Live demo", "btn-outline")}</div>
     </article>`;
   }
 

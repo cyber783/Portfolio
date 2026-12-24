@@ -19,6 +19,9 @@ if (form) {
     e.preventDefault();
     statusEl.hidden = false;
 
+    // Honeypot: people never see this field, so only bots fill it.
+    if (document.getElementById("contactWebsite").value) { form.reset(); statusEl.textContent = "Message sent."; return; }
+
     if (!window.FIREBASE_READY) {
       statusEl.textContent = "This form isn't connected yet — please use the email or LinkedIn link above instead.";
       statusEl.style.color = "#ff2a6d";

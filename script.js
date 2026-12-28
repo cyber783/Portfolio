@@ -1,28 +1,17 @@
 // ===== SHARED: DOES THIS VISITOR PREFER LESS MOTION? =====
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// ===== BOOT SEQUENCE (homepage only — guarded, since other pages have no #bootScreen) =====
+// ===== BOOT SEQUENCE (homepage only) =====
 const bootScreen = document.getElementById("bootScreen");
 if (bootScreen) {
   const bootText = document.getElementById("bootText");
-  // Sub-pages set data-boot-label="Web Development" (etc.) on <body>.
-  // The homepage has no label, so it keeps the original welcome text.
-  const bootLabel = document.body.dataset.bootLabel;
-  const bootLines = bootLabel
-    ? [
-        "booting assistant core...",
-        `loading module: ${bootLabel}`,
-        "security modules: OK",
-        "render engine: OK",
-        "READY."
-      ]
-    : [
-        "booting assistant core...",
-        "loading profile: Kaushal Rana",
-        "security modules: OK",
-        "render engine: OK",
-        "WELCOME."
-      ];
+  const bootLines = [
+    "booting assistant core...",
+    "loading profile: Kaushal Rana",
+    "security modules: OK",
+    "render engine: OK",
+    "WELCOME."
+  ];
 
   const bootFill = document.getElementById("bootFill");
   const bootPercent = document.getElementById("bootPercent");
@@ -117,46 +106,6 @@ if (reduceMotion) {
   revealEls.forEach((el) => revealObserver.observe(el));
 }
 
-// ===== HOLOGRAM (homepage only — guarded, since other pages have no hologram) =====
-const hologram = document.getElementById("hologram");
-if (hologram) {
-  const speech = document.getElementById("speech");
-  const botMessage = "Hi! I am the assistant for this portfolio. Ask me about the projects and skills you see here.";
-  let stopTimer = null;
-
-  function startTalking() {
-    hologram.classList.add("talking");
-    speech.textContent = botMessage;
-    speech.style.color = "#e6fff5";
-  }
-  function stopTalking() {
-    hologram.classList.remove("talking");
-    if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
-  }
-  function toggleTalk() {
-    if (hologram.classList.contains("talking")) {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      stopTalking();
-      return;
-    }
-    startTalking();
-    let hasVoice = false;
-    if ("speechSynthesis" in window) {
-      const voice = new SpeechSynthesisUtterance(botMessage);
-      voice.onend = stopTalking;
-      voice.onerror = stopTalking;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(voice);
-      hasVoice = true;
-    }
-    stopTimer = setTimeout(stopTalking, hasVoice ? 20000 : 4500);
-  }
-  hologram.addEventListener("click", toggleTalk);
-  hologram.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTalk(); }
-  });
-}
-
 // ===== RESUME + PHOTO (shown only when the files really exist) =====
 const resumeBtn = document.getElementById("resumeBtn");
 if (resumeBtn) {
@@ -174,3 +123,43 @@ if (heroPhoto) {
 // ===== FOOTER YEAR (every page) =====
 const yearEl = document.getElementById("year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+// ===== ADMIN PAGES: refuse to run inside someone else's frame =====
+if (document.body.hasAttribute("data-admin") && window.top !== window.self) {
+  document.body.textContent = "For safety, this page can't be shown inside another site.";
+}
+
+// ===== SECRET WAYS INTO THE ADMIN SIGN-IN =====
+// Tap the <ECKR/> logo 5 times quickly, or press Ctrl + Alt + A.
+// These only open the sign-in page. The real lock is your password plus
+// the database rules, so finding the secret gets a stranger nowhere.
+const tapLogo = document.querySelector("a.logo[data-tap]");
+if (tapLogo) {
+  let taps = 0;
+  let tapTimer = null;
+  tapLogo.addEventListener("click", (e) => {
+    e.preventDefault();
+    clearTimeout(tapTimer);
+    taps += 1;
+    if (taps >= 5) { taps = 0; location.href = "admin.html"; return; }
+    tapTimer = setTimeout(() => {
+      taps = 0;
+      const href = tapLogo.getAttribute("href");
+      if (href.startsWith("#")) window.scrollTo({ top: 0 });
+      else location.href = href;
+    }, 600);
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.altKey && e.code === "KeyA") {
+    e.preventDefault();
+    location.href = "admin.html";
+  }
+});
+
+// ===== OLD LINKS (from the one-page version) =====
+if (/(\/|index\.html)$/.test(location.pathname)) {
+  const moved = { "#work": "projects.html", "#about": "about.html", "#skills": "about.html#skills",
+    "#certifications": "about.html#certifications", "#contact": "about.html#contact" };
+  if (moved[location.hash]) location.replace(moved[location.hash]);
+}

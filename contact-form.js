@@ -1,5 +1,5 @@
 // ===== CONTACT FORM =====
-// Runs on the homepage only. Saves a message to Firestore so you can read
+// Runs on the About page. Saves a message to Firestore so you can read
 // it later in admin.html — nobody but you (signed in) can read messages
 // back, even though anyone can send one. See firestore.rules.
 //

@@ -35,12 +35,12 @@ import { getFirestore, collection, addDoc, serverTimestamp }
     else if (ua.includes("Safari/")) browser = "Safari";
 
     await addDoc(collection(db, "visits"), {
-      page: document.title || location.pathname,
-      path: location.pathname.replace(/^\//, "") || "index.html",
-      referrer: document.referrer || "direct",
+      page: (document.title || location.pathname).slice(0, 150),
+      path: (location.pathname.replace(/^\//, "") || "index.html").slice(0, 300),
+      referrer: (document.referrer || "direct").slice(0, 500),
       device,
       browser,
-      language: navigator.language || "unknown",
+      language: (navigator.language || "unknown").slice(0, 35),
       screenWidth: window.screen.width,
       screenHeight: window.screen.height,
       timestamp: serverTimestamp()

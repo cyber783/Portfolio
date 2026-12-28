@@ -1,76 +1,74 @@
 rules_version = '2';
 
 // ===== FIRESTORE SECURITY RULES =====
-// This file is NOT loaded by your website automatically — you paste its
-// contents into the Firebase Console yourself (Firestore Database -> Rules
-// tab -> replace everything -> Publish). See SETUP-GUIDE.txt step 4.
+// Paste ALL of this into Firebase Console -> Firestore Database -> Rules,
+// then press Publish. These rules run on Google's servers: they are the
+// real lock on your data.
 //
-// This is where the REAL security lives. Unlike a password box built only
-// out of JavaScript (which anyone could read or bypass in their browser),
-// these rules are enforced by Firebase's own servers. No matter what a
-// visitor's browser tries to do, Firebase itself checks these rules before
-// allowing any read or write — that's what makes this a genuine lock,
-// not a decoration.
-//
-// The pattern used below, for every collection:
-//   - "visits"   -> anyone can WRITE (so visit-logging works for all
-//                   visitors, even ones who never sign in), but only YOU,
-//                   signed in, can READ them back. This is what makes the
-//                   analytics private to you.
-//   - "content"  -> everyone can READ (so your About/Skills text shows up
-//                   for every visitor), but only YOU, signed in, can WRITE
-//                   (edit) it.
-//   - "projects" -> same idea as content: public read, owner-only write.
-//   - "certifications" -> same idea as content/projects: public read, owner-only write.
-//   - "messages"  -> same idea as visits: anyone can send one (the contact
-//                   form), but only YOU, signed in, can read, update
-//                   (mark read) or delete them.
+// BEFORE publishing: create the collection "admins" with one document whose
+// ID is your own User UID (see SETUP-GUIDE.txt). Only that account can
+// read private data or change the site. Signing up gets a stranger nothing.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Visitor analytics log. Public can create a log entry; only the
-    // signed-in owner can read, change or delete any of them.
-    match /visits/{visitId} {
-      allow create: if true;
-      allow read, update, delete: if request.auth != null;
+    function isOwner() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // Editable site text (About paragraphs, Skills list, Tools list).
+    function isText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    // The owner list. Editable only in the Firebase Console.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Visit log: anyone may add a small, correctly shaped entry.
+    match /visits/{visitId} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['page', 'path', 'referrer', 'device', 'browser', 'language',
+           'screenWidth', 'screenHeight', 'timestamp'])
+        && isText(request.resource.data.page, 300)
+        && isText(request.resource.data.path, 600)
+        && isText(request.resource.data.referrer, 1000)
+        && isText(request.resource.data.device, 20)
+        && isText(request.resource.data.browser, 20)
+        && isText(request.resource.data.language, 70)
+        && request.resource.data.screenWidth is number
+        && request.resource.data.screenHeight is number
+        && request.resource.data.timestamp == request.time;
+      allow read, update, delete: if isOwner();
+    }
+
     match /content/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isOwner();
     }
 
-    // Editable project cards for each domain page.
     match /projects/{projectId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isOwner();
     }
 
-    // Editable Certifications & Achievements list on the homepage.
     match /certifications/{certId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isOwner();
     }
 
-    // Contact form submissions. Public can create a message; only the
-    // signed-in owner can read, mark as read, or delete any of them.
+    // Contact form: anyone may send, only the owner may read.
     match /messages/{messageId} {
-      allow create: if true;
-      allow read, update, delete: if request.auth != null;
+      allow create: if request.resource.data.keys().hasOnly(
+          ['name', 'email', 'message', 'read', 'timestamp'])
+        && isText(request.resource.data.name, 200)
+        && isText(request.resource.data.email, 400)
+        && isText(request.resource.data.message, 6000)
+        && request.resource.data['read'] == false
+        && request.resource.data.timestamp == request.time;
+      allow read, update, delete: if isOwner();
     }
   }
 }
-
-// ===== OPTIONAL: lock it to just your account (recommended once set up) =====
-// "request.auth != null" above means "any signed-in user." Since you will
-// be the ONLY account that ever exists in this project (you create it
-// yourself in the console, and the admin dashboard has no public sign-up
-// form), that is already safe in practice. But if you want a second layer
-// of protection, replace every "request.auth != null" above with:
-//
-//   request.auth != null && request.auth.uid == "YOUR_UID_HERE"
-//
-// Find YOUR_UID_HERE in Firebase Console -> Authentication -> Users,
-// after you've created your one admin account (SETUP-GUIDE.txt step 3).

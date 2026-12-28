@@ -2,19 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kaushal Rana | Cybersecurity &amp; Web Developer</title>
-  <meta name="description" content="Kaushal Rana: cybersecurity and web developer. Projects, skills and contact.">
+  <meta name="description" content="Kaushal Rana: cybersecurity and web developer. Ask the portfolio assistant about projects and skills.">
   <meta property="og:title" content="Kaushal Rana | Cybersecurity &amp; Web Developer">
-  <meta property="og:description" content="Security testing and web projects by Kaushal Rana.">
+  <meta property="og:description" content="Kaushal Rana: cybersecurity and web developer. Ask the portfolio assistant about projects and skills.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:image" content="https://cyber783.github.io/Portfolio/og-image.png">
   <meta property="og:url" content="https://cyber783.github.io/Portfolio/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <noscript><style>#bootScreen{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
-<body data-domain="home">
+<body>
   <a href="#main" class="skip-link">Skip to content</a>
 
   <div id="bootScreen">
@@ -26,33 +27,33 @@
   <canvas id="matrixRain"></canvas>
 
   <header class="cyb">
-    <a href="#home" class="logo">&lt;ECKR/&gt;</a>
+    <a href="#main" class="logo" data-tap>&lt;ECKR/&gt;</a>
     <button id="menuBtn" class="menu-btn" aria-label="Open menu">☰</button>
     <nav id="navLinks" class="nav-links">
-      <a href="#work">Projects</a>
-      <a href="#about">About</a>
-      <a href="#skills">Skills</a>
-      <a href="#certifications">Certifications</a>
-      <a href="#contact">Contact</a>
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
     </nav>
   </header>
 
-  <main id="main">
-    <section id="home" class="hero">
-      <div class="hero-text">
-        <img id="heroPhoto" class="hero-photo" src="photo.jpg" alt="Kaushal Rana" hidden>
-        <p class="small-title">Final-year BCA student &middot; Hazaribagh, Jharkhand</p>
-        <h1 class="glitch" data-text="Kaushal Rana">Kaushal Rana</h1>
-        <p class="subtitle">Cybersecurity &amp; Web Developer</p>
-        <p class="hero-pitch">I test web apps for security flaws and build websites with security in mind.</p>
-        <a href="#work" class="btn">View Projects</a>
+  <main id="main" class="home">
+    <section class="intro">
+      <img id="heroPhoto" class="hero-photo" src="photo.jpg" alt="Kaushal Rana" hidden>
+      <p class="small-title" id="pKicker">Final-year BCA student &middot; Hazaribagh, Jharkhand</p>
+      <h1 class="glitch" data-text="Kaushal Rana" id="pName">Kaushal Rana</h1>
+      <p class="subtitle" id="pRole">Cybersecurity &amp; Web Developer</p>
+      <p class="hero-pitch" id="pPitch">I test web apps for security flaws and build websites with security in mind.</p>
+      <div class="intro-buttons">
+        <a href="about.html" class="btn">About me</a>
+        <a href="projects.html" class="btn btn-outline">Projects</a>
         <!-- Appears on its own once Kaushal_Rana_Resume.pdf is in this folder. -->
-        <a id="resumeBtn" href="Kaushal_Rana_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener" hidden>Download Resume</a>
+        <a id="resumeBtn" href="Kaushal_Rana_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener" hidden>Resume</a>
       </div>
+    </section>
 
-      <div class="hero-robot">
-        <div class="hologram" id="hologram" role="button" tabindex="0" aria-label="Play or stop the assistant greeting">
-          <svg viewBox="0 0 300 300" role="img" aria-label="Holographic AI assistant core">
+    <section class="assistant" aria-label="Portfolio assistant">
+      <div class="hologram" id="hologram" role="button" tabindex="0" aria-label="Greet or stop the assistant">
+        <svg viewBox="0 0 300 300" role="img" aria-label="Holographic AI assistant core">
             <defs>
               <radialGradient id="coreGradient" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="#e6fff5"/>
@@ -78,111 +79,35 @@
             <g class="orbit orbit-1"><circle r="3" cx="150" cy="150" transform="translate(95,0)" fill="#5be6ff"/></g>
             <g class="orbit orbit-2"><circle r="2.5" cx="150" cy="150" transform="translate(-70,0)" fill="#00e08a"/></g>
           </svg>
+      </div>
+      <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="chat">
+        <div class="chat-top">
+          <strong>Assistant</strong>
+          <span>
+            <button type="button" id="termBtn" class="sound-btn" aria-pressed="false">&gt;_ Terminal</button>
+            <button type="button" id="soundBtn" class="sound-btn">Voice</button>
+          </span>
         </div>
-        <p id="speech" class="speech">Tap the hologram to hear my assistant.</p>
+        <div id="chatLog" class="chat-log" role="log" aria-live="polite">
+          <div class="msg msg-bot"><p>Hi! What would you like to know about Kaushal? Press a question below or type your own.</p></div>
+        </div>
+        <div id="chips" class="chips">
+          <button type="button" data-q="Who is Kaushal?">Who is Kaushal?</button>
+          <button type="button" data-q="What projects has he built?">Projects</button>
+          <button type="button" data-q="What are his skills?">Skills</button>
+          <button type="button" data-q="What certifications does he have?">Certifications</button>
+          <button type="button" data-q="What are his goals?">Goals</button>
+          <button type="button" data-q="How can I contact him?">Contact</button>
+          <button type="button" data-q="Play a game" class="chip-game">🎮 Spot the phishing link</button>
+        </div>
+        <form id="askForm" class="ask-form">
+          <label for="askInput" class="sr-only">Your question</label>
+          <input type="text" id="askInput" placeholder="Type a question…" maxlength="200" autocomplete="off">
+          <button type="submit" class="btn">Ask</button>
+        </form>
       </div>
-    </section>
-
-    <section id="work" class="reveal">
-      <h2>Projects</h2>
-      <div class="cards" id="projectCards">
-        <article>
-          <h3>VIDYA &mdash; Security Testing</h3>
-          <p>A study helper for Classes 6&ndash;12 with a teacher tool, built for a hackathon. My job is to find security problems and review the website.</p>
-          <p class="proj-meta"><strong>Tech:</strong> Kali Linux</p>
-          <p class="proj-meta"><strong>My role:</strong> Security tester and website reviewer</p>
-          <div class="proj-links"><a class="btn btn-small" href="https://edu-tech-2222.vercel.app" target="_blank" rel="noopener">Live demo</a></div>
-        </article>
-        <article>
-          <h3>Portfolio with Admin Dashboard</h3>
-          <p>This site, plus a private dashboard to edit content, see visitor analytics and read messages.</p>
-          <p class="proj-meta"><strong>Tech:</strong> HTML, CSS, JavaScript, Firebase Auth, Firestore, GitHub Pages</p>
-          <p class="proj-meta"><strong>My role:</strong> Chose the features, set up Firebase and deployed it, with AI assistance</p>
-          <div class="proj-links"><a class="btn btn-small" href="https://github.com/cyber783/Portfolio" target="_blank" rel="noopener">GitHub</a></div>
-        </article>
-        <article>
-          <h3>Digital Forensics Investigation</h3>
-          <p>Examined file and disk evidence and mapped open-source information.</p>
-          <p class="proj-meta"><strong>Tech:</strong> Autopsy, Maltego</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="about" class="reveal">
-      <h2>About me</h2>
-      <div id="aboutContent">
-        <p>I'm Kaushal Rana, known online as Cyber, based in Hazaribagh, Jharkhand. I work in ethical hacking, security analysis and network operations, with hands-on experience in intrusion detection, incident response and web application testing. I also enjoy graphic design and web development.</p>
-        <p>I am a BCA student passionate about technology, artificial intelligence, cyber security, robotics, and software development. I am continuously learning programming, AI, electronics, and automation to understand how technology works and build innovative real-world solutions. My goal is to become a skilled technology developer, turn creative ideas into practical projects, and contribute to the future of AI and robotics.</p>
-      </div>
-    </section>
-
-    <section id="skills" class="reveal">
-      <h2>Skills</h2>
-      <div class="skill-groups">
-        <div><h3>Security</h3><ul id="toolsList"><li>Burp Suite</li><li>OWASP ZAP</li><li>Ettercap</li><li>SET</li><li>Autopsy</li><li>Maltego</li></ul></div>
-        <div><h3>Languages</h3><ul id="languagesList"><li>Python</li><li>C / C++</li><li>Java</li><li>SQL</li></ul></div>
-        <div><h3>Web</h3><ul id="webList"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></div>
-        <div><h3>Platforms</h3><ul id="platformsList"><li>Kali Linux</li><li>Linux shell scripting</li><li>Git &amp; GitHub</li><li>Firebase</li></ul></div>
-      </div>
-      <p><a href="cyber-security.html">See the security tools in use &rarr;</a></p>
-    </section>
-
-    <section id="certifications" class="reveal">
-      <h2>Certifications &amp; Achievements</h2>
-      <p class="section-intro">Training completed and hackathons I've taken part in.</p>
-      <div id="certsList" class="certs-list">
-        <article class="cert-item">
-          <h3>Ethical Hacking Training</h3>
-          <p class="cert-meta">Hackingflix &amp; Deepak Cyber Solution</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="writeups" class="reveal" hidden>
-      <h2>Write-ups</h2>
-      <div class="cards" id="writeupCards"></div>
-    </section>
-
-    <section id="areas" class="reveal">
-      <h2>Focus</h2>
-      <div class="work-grid">
-        <a class="domain-card" href="cyber-security.html">
-          <span class="domain-icon">&gt;_</span>
-          <h3>Cyber Security</h3>
-          <p>Ethical hacking, penetration testing and digital forensics.</p>
-          <span class="domain-link">View work &rarr;</span>
-        </a>
-        <a class="domain-card" href="web-development.html">
-          <span class="domain-icon">&lt;/&gt;</span>
-          <h3>Web Development</h3>
-          <p>Responsive websites built with HTML, CSS and JavaScript.</p>
-          <span class="domain-link">View work &rarr;</span>
-        </a>
-      </div>
-      <p class="also-line">Also: <a href="software-development.html">Software development</a> &middot; <span id="alsoDesign">Graphic design</span></p>
-    </section>
-
-    <section id="contact" class="reveal">
-      <h2>Contact</h2>
-      <p>
-        <a href="mailto:kaushalrana5160@gmail.com">kaushalrana5160@gmail.com</a> |
-        <a href="https://www.linkedin.com/in/kaushal-rana-55958b327">LinkedIn</a> |
-        <a href="https://github.com/cyber783">GitHub</a>
-      </p>
-      <!-- Add your phone number here only if you want it public: +91 9142251698 -->
-
-      <h3>Or send a message directly</h3>
-      <form id="contactForm" class="contact-form">
-        <div class="hp-field" aria-hidden="true"><label for="contactWebsite">Leave this empty</label><input type="text" id="contactWebsite" tabindex="-1" autocomplete="off"></div>
-        <label for="contactName">Name</label>
-        <input type="text" id="contactName" required>
-        <label for="contactEmail">Email</label>
-        <input type="email" id="contactEmail" required>
-        <label for="contactMessage">Message</label>
-        <textarea id="contactMessage" rows="4" required></textarea>
-        <button type="submit" class="btn">Send Message</button>
-        <p id="contactStatus" class="contact-status" hidden></p>
-      </form>
+      <noscript><p>Turn on JavaScript to use the assistant.</p></noscript>
     </section>
   </main>
 
@@ -191,9 +116,12 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="data.js"></script>
+  <script src="render.js"></script>
+  <script src="assistant.js"></script>
+  <script src="play.js"></script>
   <script src="firebase-config.js"></script>
   <script type="module" src="analytics-track.js"></script>
   <script type="module" src="content-loader.js"></script>
-  <script type="module" src="contact-form.js"></script>
 </body>
 </html>

@@ -36,14 +36,34 @@ if (!window.FIREBASE_READY) {
       authChecking.hidden = true;
       dashboard.hidden = false;
       document.getElementById("whoami").textContent = user.email;
+      checkOwner(user);
       loadAnalytics();
       loadContentEditors();
-      loadProjectsForDomain(document.getElementById("domainSelect").value);
-      loadCertifications();
+      loadProjects();
       loadMessages();
     } else {
       window.location.href = "admin.html";
     }
+  });
+
+  // ----- OWNER LOCK -----
+  // The new rules only trust an account that has a document in "admins".
+  // This tells you which setup step is still missing.
+  async function checkOwner(user) {
+    const banner = document.getElementById("ownerBanner");
+    const text = document.getElementById("ownerText");
+    document.getElementById("ownerUid").textContent = user.uid;
+    try {
+      const snap = await getDoc(doc(db, "admins", user.uid));
+      if (snap.exists()) { banner.hidden = true; return; }
+      text.textContent = "This account is not marked as owner. In Firestore, create collection \"admins\" with a document whose ID is your UID, then refresh.";
+    } catch (err) {
+      text.textContent = "Your database is still using the old rules. Follow SETUP-GUIDE.txt: create the \"admins\" document with your UID, publish the new firestore.rules and turn off sign-up.";
+    }
+    banner.hidden = false;
+  }
+  document.getElementById("copyUid").addEventListener("click", () => {
+    navigator.clipboard.writeText(document.getElementById("ownerUid").textContent).catch(() => {});
   });
 
   // ----- TABS -----
@@ -84,7 +104,7 @@ if (!window.FIREBASE_READY) {
 
     let today = 0, week = 0;
     const perDay = {};     // "YYYY-MM-DD" -> count, for the last 14 days
-    const perPage = {};    // page title -> count
+    const perPage = Object.create(null); // page title -> count
     const perDevice = {};  // Mobile/Desktop -> count
     const perBrowser = {}; // Chrome/Firefox/... -> count
 
@@ -190,217 +210,257 @@ if (!window.FIREBASE_READY) {
     }).join("");
   }
 
-  // ================= CONTENT: ABOUT + SKILLS =================
-  async function loadContentEditors() {
-    try {
-      const aboutSnap = await getDoc(doc(db, "content", "about"));
-      if (aboutSnap.exists() && Array.isArray(aboutSnap.data().paragraphs)) {
-        document.getElementById("aboutEditor").value = aboutSnap.data().paragraphs.join("\n\n");
-      }
-    } catch (err) { /* leave editor blank, saving will still work */ }
+  // ================= CONTENT EDITORS =================
+  // Every box starts with what the site shows now: your saved text, or the
+  // built-in text from data.js if you never saved that part.
+  const DEF = window.SITE_DATA;
+  const { makeEl } = window;
 
-    try {
-      const skillsSnap = await getDoc(doc(db, "content", "skills"));
-      if (skillsSnap.exists()) {
-        const data = skillsSnap.data();
-        for (const key of ["tools", "languages", "web", "platforms"]) {
-          if (Array.isArray(data[key])) document.getElementById(key + "Editor").value = data[key].join("\n");
-        }
-      }
-    } catch (err) { /* leave editors blank */ }
+  const toLines = (value) => value.split("\n").map((v) => v.trim()).filter(Boolean);
+  const toParas = (value) => value.split(/\n\s*\n/).map((v) => v.trim()).filter(Boolean);
+
+  // type: text (default), area, lines (one per line), paras (blank line between)
+  const SECTIONS = [
+    { doc: "profile", title: "Home page: name, title, intro, photo, resume",
+      defaults: () => ({ ...DEF.profile }),
+      fields: [["kicker", "Small line above your name"], ["name", "Name"], ["role", "Job title"], ["pitch", "Short intro", "area"],
+        ["location", "Location (the assistant uses this)"], ["spoken", "Languages you speak"], ["interests", "Interests", "area"],
+        ["photoUrl", "Photo link (optional; or add photo.jpg to GitHub)"], ["resumeUrl", "Resume link (optional; or add the PDF to GitHub)"]] },
+    { doc: "about", title: "About me",
+      defaults: () => ({ paragraphs: DEF.about, note: DEF.aboutNote }),
+      fields: [["paragraphs", "Paragraphs (leave a blank line between them)", "paras"], ["note", "Small line under your skills", "area"]] },
+    { doc: "skills", title: "Skills",
+      defaults: () => ({ ...DEF.skills }),
+      fields: [["tools", "Security (one per line)", "lines"], ["languages", "Languages & Data", "lines"], ["web", "Web", "lines"], ["platforms", "Platforms", "lines"]] },
+    { doc: "goals", title: "Goals", defaults: () => ({ items: DEF.goals }), fields: [["items", "One goal per line", "lines"]] },
+    { doc: "experience", title: "Education & experience", defaults: () => ({ items: DEF.experience }),
+      list: [["title", "Title"], ["note", "Small note, e.g. Final year"], ["points", "Points (one per line)", "lines"]] },
+    { doc: "certs", title: "Certifications", defaults: () => ({ items: DEF.certs }),
+      list: [["title", "Title"], ["issuer", "Issuer"], ["date", "Date"], ["link", "Link to view it (optional)"]] },
+    { doc: "achievements", title: "Achievements", defaults: () => ({ items: DEF.achievements }), fields: [["items", "One per line", "lines"]] },
+    { doc: "contact", title: "Contact links", defaults: () => ({ ...DEF.contact }),
+      fields: [["email", "Email"], ["linkedin", "LinkedIn link"], ["github", "GitHub link"]] },
+    { doc: "answers", title: "Teach the assistant new answers", defaults: () => ({ items: [] }),
+      list: [["words", "When the question contains (separate with commas), e.g. salary, stipend"], ["answer", "The assistant replies", "area"]] }
+  ];
+
+  function button(label, outline, onClick) {
+    const b = makeEl("button", "btn" + (outline ? " btn-outline" : ""), label);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
   }
 
-  document.getElementById("saveAboutBtn").addEventListener("click", async () => {
-    const status = document.getElementById("aboutSaveStatus");
-    const paragraphs = document.getElementById("aboutEditor").value
-      .split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-    try {
-      await setDoc(doc(db, "content", "about"), { paragraphs });
-      flashStatus(status, "Saved ✓");
-    } catch (err) {
-      flashStatus(status, "Failed: " + err.message, true);
-    }
-  });
+  // One labelled box. Returns the element plus get/set helpers.
+  function field(label, type, value) {
+    const wrap = makeEl("label", "", label);
+    const input = document.createElement(type ? "textarea" : "input");
+    if (type) input.rows = type === "area" ? 3 : 5;
+    else input.type = "text";
+    wrap.appendChild(input);
+    const set = (v) => {
+      input.value = Array.isArray(v) ? v.join(type === "paras" ? "\n\n" : "\n") : v || "";
+    };
+    const get = () => type === "lines" ? toLines(input.value) : type === "paras" ? toParas(input.value) : input.value.trim();
+    set(value);
+    return { wrap, input, get, set };
+  }
 
-  document.getElementById("saveSkillsBtn").addEventListener("click", async () => {
-    const status = document.getElementById("skillsSaveStatus");
-    const lines = (id) => document.getElementById(id).value.split("\n").map((v) => v.trim()).filter(Boolean);
-    try {
-      await setDoc(doc(db, "content", "skills"), {
-        tools: lines("toolsEditor"), languages: lines("languagesEditor"),
-        web: lines("webEditor"), platforms: lines("platformsEditor")
-      });
-      flashStatus(status, "Saved ✓");
-    } catch (err) {
-      flashStatus(status, "Failed: " + err.message, true);
+  // A list of small cards (certificates, experience, answers).
+  function listEditor(spec, items) {
+    const box = makeEl("div", "admin-projects-list");
+    let rows = [];
+    const redraw = () => box.replaceChildren(...rows.map((r) => r.el));
+    function add(item = {}) {
+      const el = makeEl("div", "admin-project-row");
+      const boxes = spec.map(([key, label, type]) => [key, field(label, type, item[key])]);
+      boxes.forEach(([, f]) => el.appendChild(f.wrap));
+      const row = { el, get: () => Object.fromEntries(boxes.map(([key, f]) => [key, f.get()])) };
+      const actions = makeEl("div", "editor-actions");
+      actions.append(
+        button("Move up", true, () => {
+          const i = rows.indexOf(row);
+          if (i > 0) { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; redraw(); }
+        }),
+        button("Remove", true, () => { rows = rows.filter((r) => r !== row); redraw(); }));
+      el.appendChild(actions);
+      rows.push(row);
+      redraw();
     }
-  });
+    const set = (next) => { rows = []; redraw(); (next || []).forEach(add); };
+    set(items);
+    return { box, add, set, get: () => rows.map((r) => r.get()).filter((o) => Object.values(o).some((v) => v.length)) };
+  }
+
+  // What the site shows now for this part.
+  async function currentValue(section) {
+    const snap = await getDoc(doc(db, "content", section.doc));
+    const value = section.defaults();
+    if (snap.exists()) {
+      const saved = snap.data();
+      Object.keys(value).forEach((key) => {
+        const v = saved[key];
+        if (v === undefined) return;
+        if (saved.full || v.length) value[key] = v;
+      });
+    } else if (section.doc === "certs") {
+      const old = await getDocs(query(collection(db, "certifications"), orderBy("order", "asc")));
+      if (!old.empty) value.items = old.docs.map((d) => d.data());
+    }
+    return value;
+  }
+
+  async function loadContentEditors() {
+    const holder = document.getElementById("editors");
+    const cards = SECTIONS.map((section) => {
+      const card = makeEl("details", "admin-card");
+      card.appendChild(makeEl("summary", "", section.title));
+      return card;
+    });
+    holder.replaceChildren(...cards);
+
+    await Promise.all(SECTIONS.map(async (section, i) => {
+      const card = cards[i];
+      let value;
+      try {
+        value = await currentValue(section);
+      } catch (err) {
+        // No editor here, so a failed load can never overwrite your saved text.
+        card.appendChild(makeEl("p", "admin-note", "Couldn't load this part: " + err.message + ". Refresh to try again."));
+        return;
+      }
+
+      let read, write;
+      if (section.list) {
+        const list = listEditor(section.list, value.items);
+        card.append(list.box, button("+ Add", true, () => list.add()));
+        read = () => ({ items: list.get() });
+        write = (v) => list.set(v.items);
+      } else {
+        const boxes = section.fields.map(([key, label, type]) => [key, field(label, type, value[key])]);
+        boxes.forEach(([, f]) => card.appendChild(f.wrap));
+        read = () => Object.fromEntries(boxes.map(([key, f]) => [key, f.get()]));
+        write = (v) => boxes.forEach(([key, f]) => f.set(v[key]));
+      }
+
+      const status = makeEl("span", "admin-save-status");
+      const actions = makeEl("div", "editor-actions");
+      actions.append(
+        button("Save", false, async () => {
+          try {
+            await setDoc(doc(db, "content", section.doc), { ...read(), full: true });
+            flashStatus(status, "Saved ✓");
+          } catch (err) {
+            flashStatus(status, "Failed: " + err.message, true);
+          }
+        }),
+        button("Show built-in text", true, () => {
+          write(section.defaults());
+          flashStatus(status, "Press Save to keep this");
+        }),
+        status);
+      card.appendChild(actions);
+    }));
+  }
 
   function flashStatus(el, text, isError) {
     el.textContent = text;
     el.style.color = isError ? "#ff2a6d" : "#00e08a";
-    setTimeout(() => { el.textContent = ""; }, 3000);
+    setTimeout(() => { el.textContent = ""; }, 4000);
   }
 
   function escapeHtml(str) {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  // ================= CONTENT: PROJECTS =================
-  const domainSelect = document.getElementById("domainSelect");
+  // ================= PROJECTS =================
   const projectsList = document.getElementById("projectsList");
-  const rowTemplate = document.getElementById("projectRowTemplate");
+  const CATEGORIES = [["cyber", "Security"], ["web", "Web"], ["software", "Software & Hardware"],
+    ["graphic", "Design"], ["home", "Other"], ["writeup", "Write-up"]];
+  const STATUSES = [["", "Shown"], ["progress", "Shown as In Progress"], ["planned", "Hidden"]];
 
-  domainSelect.addEventListener("change", () => loadProjectsForDomain(domainSelect.value));
-  document.getElementById("addProjectBtn").addEventListener("click", () => addProjectRow(null));
+  document.getElementById("addProjectBtn").addEventListener("click", () => {
+    const row = projectRow({ builtinId: "", docId: "", title: "", category: "other", status: "", order: 500, details: [], links: [] });
+    row.open = true;
+    projectsList.appendChild(row);
+  });
 
-  async function loadProjectsForDomain(domain) {
-    projectsList.innerHTML = "<p class='admin-note'>Loading…</p>";
+  async function loadProjects() {
+    projectsList.replaceChildren(makeEl("p", "admin-note", "Loading…"));
     try {
-      const q = query(collection(db, "projects"), where("domain", "==", domain));
-      const snap = await getDocs(q);
-      projectsList.innerHTML = "";
-      const docs = snap.docs.sort((a, b) => (a.data().order || 0) - (b.data().order || 0));
-      if (!docs.length) {
-        projectsList.innerHTML = "<p class='admin-note'>No projects saved here yet — add one below.</p>";
-      }
-      docs.forEach((d) => addProjectRow(d.id, d.data()));
+      const snap = await getDocs(collection(db, "projects"));
+      const saved = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+      projectsList.replaceChildren(...window.mergeProjects(DEF.projects, saved).map(projectRow));
     } catch (err) {
-      projectsList.innerHTML = `<p class="admin-note">Couldn't load projects: ${err.message}</p>`;
+      projectsList.replaceChildren(makeEl("p", "admin-note", "Couldn't load projects: " + err.message));
     }
   }
 
-  function addProjectRow(docId, data) {
-    if (projectsList.querySelector(".admin-note")) projectsList.innerHTML = "";
-    const node = rowTemplate.content.cloneNode(true);
-    const row = node.querySelector(".admin-project-row");
-    row.dataset.docId = docId || "";
-    row.dataset.domain = domainSelect.value;
-
-    if (data) {
-      row.querySelector(".proj-title").value = data.title || "";
-      row.querySelector(".proj-description").value = data.description || "";
-      row.querySelector(".proj-status").value = data.status || "";
-      row.querySelector(".proj-order").value = data.order ?? 0;
-      row.querySelector(".proj-tech").value = data.tech || "";
-      row.querySelector(".proj-role").value = data.role || "";
-      row.querySelector(".proj-link2").value = data.link2 || "";
-      row.querySelector(".proj-link2-text").value = data.link2Text || "";
-      row.querySelector(".proj-link").value = data.link || "";
-      row.querySelector(".proj-link-text").value = data.linkText || "";
-    }
-
-    row.querySelector(".proj-save").addEventListener("click", async () => {
-      const statusMsg = row.querySelector(".proj-status-msg");
-      const payload = {
-        domain: row.dataset.domain,
-        title: row.querySelector(".proj-title").value.trim(),
-        description: row.querySelector(".proj-description").value.trim(),
-        status: row.querySelector(".proj-status").value,
-        order: Number(row.querySelector(".proj-order").value) || 0,
-        tech: row.querySelector(".proj-tech").value.trim(),
-        role: row.querySelector(".proj-role").value.trim(),
-        link2: row.querySelector(".proj-link2").value.trim(),
-        link2Text: row.querySelector(".proj-link2-text").value.trim(),
-        link: row.querySelector(".proj-link").value.trim(),
-        linkText: row.querySelector(".proj-link-text").value.trim()
-      };
-      try {
-        if (row.dataset.docId) {
-          await setDoc(doc(db, "projects", row.dataset.docId), payload);
-        } else {
-          const ref = await addDoc(collection(db, "projects"), payload);
-          row.dataset.docId = ref.id;
-        }
-        flashStatus(statusMsg, "Saved ✓");
-      } catch (err) {
-        flashStatus(statusMsg, "Failed: " + err.message, true);
-      }
-    });
-
-    row.querySelector(".proj-delete").addEventListener("click", async () => {
-      if (!row.dataset.docId) { row.remove(); return; }
-      if (!confirm("Delete this project? This can't be undone.")) return;
-      try {
-        await deleteDoc(doc(db, "projects", row.dataset.docId));
-        row.remove();
-      } catch (err) {
-        flashStatus(row.querySelector(".proj-status-msg"), "Delete failed: " + err.message, true);
-      }
-    });
-
-    projectsList.appendChild(node);
+  function select(label, options, value) {
+    const wrap = makeEl("label", "", label);
+    const input = document.createElement("select");
+    options.forEach(([v, text]) => input.add(new Option(text, v)));
+    input.value = value;
+    wrap.appendChild(input);
+    return { wrap, get: () => input.value };
   }
 
-  // ================= CONTENT: CERTIFICATIONS =================
-  const certsEditorList = document.getElementById("certsEditorList");
-  const certRowTemplate = document.getElementById("certRowTemplate");
+  function projectRow(project) {
+    let docId = project.docId;
+    const row = makeEl("details", "admin-project-row");
+    const summary = makeEl("summary", "", project.title || "New project");
+    row.appendChild(summary);
 
-  document.getElementById("addCertBtn").addEventListener("click", () => addCertRow(null));
+    const domain = CATEGORIES.find(([v]) => window.CATEGORY_OF[v] === project.category);
+    const links = project.links || [];
+    const f = {
+      title: field("Title", "", project.title),
+      domain: select("Category", CATEGORIES, domain ? domain[0] : "home"),
+      description: field("Short description", "area", project.summary),
+      details: field("Details (one point per line)", "lines", project.details),
+      tech: field("Tech used", "", project.tech),
+      role: field("Your role and result", "", project.role),
+      status: select("Status", STATUSES, project.status),
+      order: field("Order", "", String(project.order)),
+      logo: field("Logo (image file name or https link)", "", project.logo),
+      link: field("Link (optional)", "", links[0] && links[0].url),
+      linkText: field("Link text", "", links[0] && links[0].text),
+      link2: field("Second link (optional)", "", links[1] && links[1].url),
+      link2Text: field("Second link text", "", links[1] && links[1].text)
+    };
+    Object.values(f).forEach((item) => row.appendChild(item.wrap));
 
-  async function loadCertifications() {
-    certsEditorList.innerHTML = "<p class='admin-note'>Loading…</p>";
-    try {
-      const q = query(collection(db, "certifications"), orderBy("order", "asc"));
-      const snap = await getDocs(q);
-      certsEditorList.innerHTML = "";
-      if (!snap.docs.length) {
-        certsEditorList.innerHTML = "<p class='admin-note'>No certifications added yet — add one below.</p>";
-      }
-      snap.docs.forEach((d) => addCertRow(d.id, d.data()));
-    } catch (err) {
-      certsEditorList.innerHTML = `<p class="admin-note">Couldn't load certifications: ${err.message}</p>`;
-    }
-  }
-
-  function addCertRow(docId, data) {
-    if (certsEditorList.querySelector(".admin-note")) certsEditorList.innerHTML = "";
-    const node = certRowTemplate.content.cloneNode(true);
-    const row = node.querySelector(".admin-project-row");
-    row.dataset.docId = docId || "";
-
-    if (data) {
-      row.querySelector(".cert-title").value = data.title || "";
-      row.querySelector(".cert-issuer").value = data.issuer || "";
-      row.querySelector(".cert-date").value = data.date || "";
-      row.querySelector(".cert-link").value = data.link || "";
-      row.querySelector(".cert-order").value = data.order ?? 0;
-    }
-
-    row.querySelector(".cert-save").addEventListener("click", async () => {
-      const statusMsg = row.querySelector(".cert-status-msg");
-      const payload = {
-        title: row.querySelector(".cert-title").value.trim(),
-        issuer: row.querySelector(".cert-issuer").value.trim(),
-        date: row.querySelector(".cert-date").value.trim(),
-        link: row.querySelector(".cert-link").value.trim(),
-        order: Number(row.querySelector(".cert-order").value) || 0
-      };
+    const status = makeEl("span", "admin-save-status");
+    const actions = makeEl("div", "editor-actions");
+    const removeBtn = button(project.builtinId ? "Undo my changes" : "Delete", true, async () => {
+      if (!docId) { row.remove(); return; }
+      const question = project.builtinId ? "Go back to the built-in version of this project?" : "Delete this project? This can't be undone.";
+      if (!confirm(question)) return;
       try {
-        if (row.dataset.docId) {
-          await setDoc(doc(db, "certifications", row.dataset.docId), payload);
-        } else {
-          const ref = await addDoc(collection(db, "certifications"), payload);
-          row.dataset.docId = ref.id;
-        }
-        flashStatus(statusMsg, "Saved ✓");
+        await deleteDoc(doc(db, "projects", docId));
+        loadProjects();
       } catch (err) {
-        flashStatus(statusMsg, "Failed: " + err.message, true);
+        flashStatus(status, "Failed: " + err.message, true);
       }
     });
+    removeBtn.hidden = Boolean(project.builtinId) && !docId;
 
-    row.querySelector(".cert-delete").addEventListener("click", async () => {
-      if (!row.dataset.docId) { row.remove(); return; }
-      if (!confirm("Delete this certification? This can't be undone.")) return;
+    actions.append(button("Save", false, async () => {
+      const payload = Object.fromEntries(Object.entries(f).map(([key, item]) => [key, item.get()]));
+      if (!payload.title) { flashStatus(status, "Add a title first", true); return; }
+      Object.assign(payload, { order: Number(payload.order) || 0, builtinId: project.builtinId, full: true });
       try {
-        await deleteDoc(doc(db, "certifications", row.dataset.docId));
-        row.remove();
+        if (docId) await setDoc(doc(db, "projects", docId), payload);
+        else docId = (await addDoc(collection(db, "projects"), payload)).id;
+        summary.textContent = payload.title;
+        removeBtn.hidden = false;
+        flashStatus(status, "Saved ✓");
       } catch (err) {
-        flashStatus(row.querySelector(".cert-status-msg"), "Delete failed: " + err.message, true);
+        flashStatus(status, "Failed: " + err.message, true);
       }
-    });
-
-    certsEditorList.appendChild(node);
+    }), removeBtn, status);
+    row.appendChild(actions);
+    return row;
   }
 
   // ================= MESSAGES (CONTACT FORM INBOX) =================

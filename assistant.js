@@ -46,8 +46,14 @@
     const parts = [`${p.title}: ${p.summary}`];
     if (p.role) parts.push(`Role: ${p.role}.`);
     if (p.tech) parts.push(`Tools used: ${p.tech}.`);
-    return { text: parts.join(" "), links: [{ text: "See details", url: "projects.html#" + p.id }] };
+    return { text: parts.join(" "), say: `${p.title}. ${p.summary} Want the details? Tap the link below.`,
+      links: [{ text: "See details", url: "projects.html#" + p.id }] };
   }
+
+  // Reading a long list aloud sounds robotic, so the voice gets a short,
+  // chatty version ("say") while the screen keeps the full list.
+  const few = (items, n = 3) => list(items.slice(0, n));
+  const shortTitle = (p) => p.title.split(" — ")[0];
 
   // Each topic: words that point to it, and the answer. The topic with the
   // most matching words wins.
@@ -62,11 +68,17 @@
       weight: 0.9,
       answer: () => ({ text: "In Kaushal's own words: " + (data.about[0] || ""), links: [aboutPage("", "Read full intro")] }) },
     { words: ["project", "projects", "built", "build", "work done", "made", "portfolio of"],
-      answer: () => ({ text: `Kaushal's projects include ${list(data.projects.map((p) => p.title.replace(" — ", " ")))}. Ask me about any one of them.`, links: [projectsPage] }) },
+      answer: () => ({ text: `Kaushal's projects include ${list(data.projects.map((p) => p.title.replace(" — ", " ")))}. Ask me about any one of them.`,
+        say: `Sure! Kaushal has quite a few projects. Some of them are ${few(data.projects.map(shortTitle))}. Which one would you like to hear about?`,
+        links: [projectsPage] }) },
     { words: ["skill", "skills", "technology", "technologies", "tech stack", "programming", "coding", "what can", "good at", "know"],
-      answer: () => ({ text: `Security tools: ${list(data.skills.tools)}. Languages and data: ${list(data.skills.languages)}. Web: ${list(data.skills.web)}. Platforms: ${list(data.skills.platforms)}.`, links: [aboutPage("#skills", "See skills")] }) },
+      answer: () => ({ text: `Security tools: ${list(data.skills.tools)}. Languages and data: ${list(data.skills.languages)}. Web: ${list(data.skills.web)}. Platforms: ${list(data.skills.platforms)}.`,
+        say: `He's mostly into security. He works with tools like ${few(data.skills.tools)}, and codes in ${few(data.skills.languages)}. I've put the full list on screen.`,
+        links: [aboutPage("#skills", "See skills")] }) },
     { words: ["security", "hacking", "hacker", "ethical", "pentest", "penetration", "bug bounty", "bug"],
-      answer: () => ({ text: `Security tools: ${list(data.skills.tools)}. ${data.experience.length ? data.experience[0].title + "." : ""}`, links: [{ text: "Security projects", url: "projects.html#security" }] }) },
+      answer: () => ({ text: `Security tools: ${list(data.skills.tools)}. ${data.experience.length ? data.experience[0].title + "." : ""}`,
+        say: `Security is his favourite area. He works with ${few(data.skills.tools)}, among other tools.`,
+        links: [{ text: "Security projects", url: "projects.html#security" }] }) },
     { words: ["study", "studies", "studying", "education", "college", "degree", "bca", "diploma", "student", "qualification"],
       weight: 1.2,
       answer: () => ({ text: `Education and experience: ${data.experience.map((e) => e.title + (e.note ? " (" + e.note + ")" : "")).join("; ")}.`, links: [aboutPage("#education", "Education")] }) },
@@ -74,7 +86,9 @@
       answer: () => ({ text: data.experience.length ? `${data.experience[0].title}. ${(data.experience[0].points || []).join(" ")}` : "No experience is listed yet.", links: [aboutPage("#education", "Experience")] }) },
     { words: ["certificate", "certificates", "certification", "certifications", "achievement", "achievements", "award", "hackathon"],
       weight: 1.2,
-      answer: () => ({ text: `Certifications and training: ${list(data.certs.map((c) => c.title + (c.issuer ? " from " + c.issuer : "")))}. ${data.achievements.slice(0, 3).join(" ")}`, links: [aboutPage("#certifications", "See certifications")] }) },
+      answer: () => ({ text: `Certifications and training: ${list(data.certs.map((c) => c.title + (c.issuer ? " from " + c.issuer : "")))}. ${data.achievements.slice(0, 3).join(" ")}`,
+        say: `He has some training and certificates, such as ${few(data.certs.map((c) => c.title), 2)}. You can see all of them on screen.`,
+        links: [aboutPage("#certifications", "See certifications")] }) },
     { words: ["goal", "goals", "future", "dream", "plan", "ambition", "aim"],
       answer: () => ({ text: `His goals: ${list(data.goals.map((g) => g.charAt(0).toLowerCase() + g.slice(1)))}.`, links: [aboutPage("#goals", "See goals")] }) },
     { words: ["interest", "interests", "hobby", "hobbies", "passion", "design", "graphic", "photography", "painting", "sketching", "art"],
@@ -269,18 +283,61 @@
     hologram.classList.remove("talking");
   }
 
+  // Every browser ships different voices. Pick the most human-sounding
+  // English one: "Natural" and "Google" voices beat the old robotic ones.
+  let voice = null;
+  function score(v) {
+    const lang = v.lang.replace("_", "-").toLowerCase();
+    if (!lang.startsWith("en")) return -1;
+    let points = 1;
+    if (/natural|neural/i.test(v.name)) points += 40;
+    else if (/google|online|premium|enhanced/i.test(v.name)) points += 20;
+    if (lang === "en-in") points += 10;
+    else if (lang === "en-gb" || lang === "en-us") points += 5;
+    return points;
+  }
+  function pickVoice() {
+    const best = window.speechSynthesis.getVoices()
+      .filter((v) => score(v) > 0)
+      .sort((a, b) => score(b) - score(a))[0];
+    voice = best || null;
+  }
+  if (canSpeak) {
+    pickVoice();
+    window.speechSynthesis.onvoiceschanged = pickVoice;
+  }
+
+  // Rewrite things a voice reads badly.
+  function speakable(text) {
+    return String(text)
+      .replace(/https?:\/\/\S+/g, "the link on screen")
+      .replace(/([\w.+-]+)@([\w-]+)\.([\w.]+)/g, (all, name, site, end) => `${name} at ${site} dot ${end.replace(/\./g, " dot ")}`)
+      .replace(/C \/ C\+\+/g, "C and C plus plus")
+      .replace(/C\+\+/g, "C plus plus")
+      .replace(/\b(VIDYA|SENTRA|NIDAN)\b/g, (word) => word[0] + word.slice(1).toLowerCase())
+      .replace(/\s+[—–|]\s+/g, ", ")
+      .replace(/&/g, "and")
+      .replace(/\p{Extended_Pictographic}/gu, "");
+  }
+
   function talk(text) {
     stopTalking();
     const mine = turn;
     const done = () => { if (mine === turn) hologram.classList.remove("talking"); };
     hologram.classList.add("talking");
     if (soundOn && canSpeak) {
-      const voice = new SpeechSynthesisUtterance(text.replace(/@/g, " at "));
-      voice.lang = "en-IN";
-      voice.onend = done;
-      voice.onerror = done;
-      window.speechSynthesis.speak(voice);
-      talkTimer = setTimeout(done, 30000);
+      // One sentence at a time gives natural pauses, and stops some
+      // browsers cutting off a long answer halfway.
+      const sentences = speakable(text).split(/(?<=[.!?])\s+/).filter(Boolean);
+      sentences.forEach((sentence, i) => {
+        const line = new SpeechSynthesisUtterance(sentence);
+        if (voice) line.voice = voice;
+        line.lang = voice ? voice.lang : "en-IN";
+        if (i === sentences.length - 1) line.onend = done;
+        line.onerror = done;
+        window.speechSynthesis.speak(line);
+      });
+      talkTimer = setTimeout(done, Math.max(30000, text.length * 120));
     } else {
       talkTimer = setTimeout(done, Math.min(6000, 1200 + text.length * 25));
     }
@@ -296,7 +353,7 @@
     if (/\b(play|game|quiz)\b/i.test(text)) { startGame(); return; }
     const reply = findAnswer(text);
     addMessage("bot", reply.text, reply.links);
-    talk(reply.text);
+    talk(reply.say || reply.text);
   }
 
   form.addEventListener("submit", (e) => {

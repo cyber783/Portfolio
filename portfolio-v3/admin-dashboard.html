@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com; frame-src https://kaushal-s-portfolio-c8cd9.firebaseapp.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Kaushal Rana</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js" integrity="sha384-G436+Z2nlA8+PNoeRvWdxKbvOf8E/y+lYxqht2iBwNHTQDV5CJr3+AGVj8fGZi5t" crossorigin="anonymous"></script>
+</head>
+<body data-admin>
+
+  <canvas id="matrixRain"></canvas>
+
+  <!-- Shown briefly while admin-dashboard.js asks Firebase "is this
+       person actually signed in?" — if not, it redirects to admin.html
+       before any dashboard content below ever becomes visible. -->
+  <p id="authChecking" class="admin-auth-checking">Checking sign-in…</p>
+
+  <!-- ============== DASHBOARD (only revealed once signed in) ============== -->
+  <div id="dashboard" class="admin-dashboard" hidden>
+    <header class="cyb admin-header">
+      <a href="index.html" class="logo">&lt;ECKR/&gt;</a>
+      <p class="admin-whoami">Signed in as <span id="whoami"></span></p>
+      <button id="signOutBtn" class="btn btn-outline">Sign Out</button>
+    </header>
+
+    <div id="ownerBanner" class="admin-warning" hidden>
+      <p id="ownerText"></p>
+      <p>Your User UID: <code id="ownerUid"></code> <button type="button" id="copyUid" class="btn btn-small">Copy</button></p>
+    </div>
+
+    <nav class="admin-tabs">
+      <button class="admin-tab active" data-tab="analytics">Analytics</button>
+      <button class="admin-tab" data-tab="content">Content</button>
+      <button class="admin-tab" data-tab="features">Features</button>
+      <button class="admin-tab" data-tab="messages">Messages <span id="unreadBadge" class="unread-badge" hidden></span></button>
+    </nav>
+
+    <!-- ----- ANALYTICS TAB ----- -->
+    <section id="tab-analytics" class="admin-tab-panel">
+      <div class="admin-toolbar">
+        <button id="refreshAnalyticsBtn" class="btn">Refresh Data</button>
+        <p class="admin-note">Based on your most recent 500 recorded visits (plenty for a personal site).</p>
+      </div>
+
+      <div class="stats-grid admin-stats">
+        <div class="stat-item">
+          <span class="stat-number" id="statTotal">0</span>
+          <span class="stat-label">Visits Analyzed</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="statToday">0</span>
+          <span class="stat-label">Today</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="statWeek">0</span>
+          <span class="stat-label">Last 7 Days</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number stat-number-text" id="statTopPage">—</span>
+          <span class="stat-label">Most Viewed Page</span>
+        </div>
+      </div>
+
+      <div class="admin-chart-grid">
+        <div class="admin-chart-card">
+          <h3>Visits — Last 14 Days</h3>
+          <canvas id="chartTimeline"></canvas>
+        </div>
+        <div class="admin-chart-card">
+          <h3>Views by Page</h3>
+          <canvas id="chartPages"></canvas>
+        </div>
+        <div class="admin-chart-card">
+          <h3>Device Type</h3>
+          <canvas id="chartDevice"></canvas>
+        </div>
+        <div class="admin-chart-card">
+          <h3>Browser</h3>
+          <canvas id="chartBrowser"></canvas>
+        </div>
+      </div>
+
+      <h3>Recent Visits</h3>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Page</th><th>When</th><th>Referrer</th><th>Device</th><th>Browser</th></tr>
+          </thead>
+          <tbody id="recentVisitsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ----- CONTENT TAB ----- -->
+    <section id="tab-content" class="admin-tab-panel" hidden>
+      <p class="admin-note">Each box already holds what your site shows now. Open a part, change it, press Save, then refresh your site.</p>
+      <div id="editors"></div>
+
+      <details class="admin-card">
+        <summary>Projects</summary>
+        <p class="admin-note">Every project is listed here. To hide one, set Status to Hidden. Lower order numbers show first.</p>
+        <div id="projectsList" class="admin-projects-list"></div>
+        <button type="button" id="addProjectBtn" class="btn btn-outline">+ Add New Project</button>
+      </details>
+    </section>
+
+    <!-- ----- FEATURES TAB ----- -->
+    <section id="tab-features" class="admin-tab-panel" hidden>
+      <p class="admin-note">Add, remove or delete parts of your site. Open a box to begin.</p>
+      <div id="featurePanels"></div>
+    </section>
+
+    <!-- ----- MESSAGES TAB ----- -->
+    <section id="tab-messages" class="admin-tab-panel" hidden>
+      <div class="admin-toolbar">
+        <button id="refreshMessagesBtn" class="btn">Refresh Messages</button>
+        <p class="admin-note">Messages sent through the contact form on your About page.</p>
+      </div>
+      <div id="messagesList" class="admin-messages-list"></div>
+    </section>
+  </div>
+
+  
+
+  <script src="script.js"></script>
+  <script src="data.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="admin-dashboard.js"></script>
+</body>
+</html>

@@ -8,7 +8,7 @@
   <title>Admin Dashboard | Kaushal Rana</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js" integrity="sha384-G436+Z2nlA8+PNoeRvWdxKbvOf8E/y+lYxqht2iBwNHTQDV5CJr3+AGVj8fGZi5t" crossorigin="anonymous"></script>
 </head>
 <body data-admin>
 
@@ -35,6 +35,7 @@
     <nav class="admin-tabs">
       <button class="admin-tab active" data-tab="analytics">Analytics</button>
       <button class="admin-tab" data-tab="content">Content</button>
+      <button class="admin-tab" data-tab="features">Features</button>
       <button class="admin-tab" data-tab="messages">Messages <span id="unreadBadge" class="unread-badge" hidden></span></button>
     </nav>
 
@@ -105,6 +106,12 @@
         <div id="projectsList" class="admin-projects-list"></div>
         <button type="button" id="addProjectBtn" class="btn btn-outline">+ Add New Project</button>
       </details>
+    </section>
+
+    <!-- ----- FEATURES TAB ----- -->
+    <section id="tab-features" class="admin-tab-panel" hidden>
+      <p class="admin-note">Add, remove or delete parts of your site. Open a box to begin.</p>
+      <div id="featurePanels"></div>
     </section>
 
     <!-- ----- MESSAGES TAB ----- -->

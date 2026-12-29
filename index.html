@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="style.css">
   <noscript><style>#bootScreen{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
-<body>
+<body data-page="home">
   <a href="#main" class="skip-link">Skip to content</a>
 
   <div id="bootScreen">
@@ -33,6 +33,7 @@
       <a href="index.html" aria-current="page">Home</a>
       <a href="about.html">About</a>
       <a href="projects.html">Projects</a>
+      <a href="resume.html" class="resume-link">Resume</a>
     </nav>
   </header>
 
@@ -46,8 +47,7 @@
       <div class="intro-buttons">
         <a href="about.html" class="btn">About me</a>
         <a href="projects.html" class="btn btn-outline">Projects</a>
-        <!-- Appears on its own once Kaushal_Rana_Resume.pdf is in this folder. -->
-        <a id="resumeBtn" href="Kaushal_Rana_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener" hidden>Resume</a>
+        <a href="resume.html" class="btn btn-outline resume-link">Resume</a>
       </div>
     </section>
 
@@ -117,6 +117,7 @@
 
   <script src="script.js"></script>
   <script src="data.js"></script>
+  <script src="features.js"></script>
   <script src="render.js"></script>
   <script src="assistant.js"></script>
   <script src="play.js"></script>

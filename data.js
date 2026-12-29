@@ -4,6 +4,9 @@
 // dashboard are added on top of this list (see content-loader.js).
 
 window.SITE_DATA = {
+  // Changed from the dashboard's Features tab.
+  features: { off: [], custom: [] },
+
   profile: {
     kicker: "Final-year BCA student · Hazaribagh, Jharkhand",
     name: "Kaushal Rana",

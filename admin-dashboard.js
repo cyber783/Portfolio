@@ -5,9 +5,10 @@
 // URL directly without logging in first), this file sends you straight
 // back to admin.html rather than showing any dashboard content.
 
+import { setupFeatures } from "./admin-features.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth, signOut, onAuthStateChanged
+  initializeAuth, browserSessionPersistence, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, deleteDoc,
@@ -24,7 +25,9 @@ if (!window.FIREBASE_READY) {
   window.location.href = "admin.html";
 } else {
   const app = initializeApp(window.FIREBASE_CONFIG);
-  const auth = getAuth(app);
+  // Sign-in lasts only for this tab: typing the address into a new tab
+  // shows the sign-in page, not the dashboard.
+  const auth = initializeAuth(app, { persistence: browserSessionPersistence });
   const db = getFirestore(app);
 
   document.getElementById("signOutBtn").addEventListener("click", () => signOut(auth));
@@ -36,11 +39,21 @@ if (!window.FIREBASE_READY) {
       authChecking.hidden = true;
       dashboard.hidden = false;
       document.getElementById("whoami").textContent = user.email;
-      checkOwner(user);
-      loadAnalytics();
-      loadContentEditors();
-      loadProjects();
-      loadMessages();
+      startIdleTimer();
+      // Nothing is shown or loaded until the account is confirmed as owner.
+      checkOwner(user).then((isOwner) => {
+        document.querySelector(".admin-tabs").hidden = !isOwner;
+        if (!isOwner) {
+          document.querySelectorAll(".admin-tab-panel").forEach((panel) => { panel.hidden = true; });
+          return;
+        }
+        document.getElementById("tab-analytics").hidden = false;
+        loadAnalytics();
+        loadContentEditors();
+        loadProjects();
+        loadMessages();
+        setupFeatures(db, { button, field, select, flashStatus }, loadAnalytics);
+      });
     } else {
       window.location.href = "admin.html";
     }
@@ -55,12 +68,29 @@ if (!window.FIREBASE_READY) {
     document.getElementById("ownerUid").textContent = user.uid;
     try {
       const snap = await getDoc(doc(db, "admins", user.uid));
-      if (snap.exists()) { banner.hidden = true; return; }
+      if (snap.exists()) { banner.hidden = true; return true; }
       text.textContent = "This account is not marked as owner. In Firestore, create collection \"admins\" with a document whose ID is your UID, then refresh.";
     } catch (err) {
       text.textContent = "Your database is still using the old rules. Follow SETUP-GUIDE.txt: create the \"admins\" document with your UID, publish the new firestore.rules and turn off sign-up.";
     }
     banner.hidden = false;
+    return false;
+  }
+
+  // ----- AUTO SIGN-OUT -----
+  const IDLE_LIMIT = 15 * 60 * 1000;
+  let idleTimer = null;
+  function startIdleTimer() {
+    if (idleTimer) return;
+    let last = Date.now();
+    ["pointerdown", "pointermove", "keydown", "scroll"].forEach((name) =>
+      window.addEventListener(name, () => {
+        // After a long sleep, the first movement must not restart the clock.
+        if (Date.now() - last < IDLE_LIMIT) last = Date.now();
+      }, { passive: true }));
+    idleTimer = setInterval(() => {
+      if (Date.now() - last >= IDLE_LIMIT) { clearInterval(idleTimer); signOut(auth); }
+    }, 15000);
   }
   document.getElementById("copyUid").addEventListener("click", () => {
     navigator.clipboard.writeText(document.getElementById("ownerUid").textContent).catch(() => {});
@@ -73,6 +103,7 @@ if (!window.FIREBASE_READY) {
       btn.classList.add("active");
       document.getElementById("tab-analytics").hidden = btn.dataset.tab !== "analytics";
       document.getElementById("tab-content").hidden = btn.dataset.tab !== "content";
+      document.getElementById("tab-features").hidden = btn.dataset.tab !== "features";
       document.getElementById("tab-messages").hidden = btn.dataset.tab !== "messages";
     });
   });
@@ -225,7 +256,7 @@ if (!window.FIREBASE_READY) {
       defaults: () => ({ ...DEF.profile }),
       fields: [["kicker", "Small line above your name"], ["name", "Name"], ["role", "Job title"], ["pitch", "Short intro", "area"],
         ["location", "Location (the assistant uses this)"], ["spoken", "Languages you speak"], ["interests", "Interests", "area"],
-        ["photoUrl", "Photo link (optional; or add photo.jpg to GitHub)"], ["resumeUrl", "Resume link (optional; or add the PDF to GitHub)"]] },
+        ["photoUrl", "Photo link (optional; or add photo.jpg to GitHub)"], ["resumeUrl", "Resume link (optional; uploading a PDF in the Features tab is easier)"]] },
     { doc: "about", title: "About me",
       defaults: () => ({ paragraphs: DEF.about, note: DEF.aboutNote }),
       fields: [["paragraphs", "Paragraphs (leave a blank line between them)", "paras"], ["note", "Small line under your skills", "area"]] },

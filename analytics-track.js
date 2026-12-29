@@ -13,7 +13,7 @@
 // a visitor.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, serverTimestamp }
+import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 (async function trackVisit() {
@@ -33,6 +33,10 @@ import { getFirestore, collection, addDoc, serverTimestamp }
     else if (ua.includes("Chrome/")) browser = "Chrome";
     else if (ua.includes("Firefox/")) browser = "Firefox";
     else if (ua.includes("Safari/")) browser = "Safari";
+
+    // Switched off in the dashboard? Then record nothing.
+    const features = await getDoc(doc(db, "content", "features")).catch(() => null);
+    if (features && features.exists() && (features.data().off || []).includes("analytics")) return;
 
     await addDoc(collection(db, "visits"), {
       page: (document.title || location.pathname).slice(0, 150),

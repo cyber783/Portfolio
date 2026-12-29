@@ -106,12 +106,9 @@
         { text: "GitHub", url: data.contact.github }, aboutPage("#contact", "Contact form")] }) },
     { words: ["resume", "cv", "biodata"],
       weight: 1.5,
-      answer: () => {
-        const button = document.getElementById("resumeBtn");
-        return button && !button.hidden
-          ? { text: "You can download Kaushal's resume here.", links: [{ text: "Download resume", url: button.getAttribute("href") }] }
-          : { text: `The resume isn't uploaded here yet. Please ask for it at ${data.contact.email}.`, links: [{ text: "Email", url: "mailto:" + data.contact.email }] };
-      } },
+      answer: () => (!window.featureOn || window.featureOn("resume"))
+        ? { text: "You can read and download Kaushal's resume on the Resume page.", links: [{ text: "Open Resume page", url: "resume.html" }] }
+        : { text: `Please ask for the resume at ${data.contact.email}.`, links: [{ text: "Email", url: "mailto:" + data.contact.email }] } },
     { words: ["thank", "thanks", "thank you", "bye", "goodbye"],
       weight: 0.8,
       answer: () => ({ text: "You're welcome! Thanks for visiting." }) }
@@ -164,6 +161,7 @@
   ];
 
   function startGame() {
+    if (window.featureOn && !window.featureOn("game")) { addMessage("bot", "The game is switched off right now."); return; }
     let round = 0, score = 0;
     const say = (message) => { addMessage("bot", message); talk(message); };
 
@@ -239,6 +237,7 @@
     addMessage("user", "$ " + line);
     if (name === "play") { startGame(); return; }
     if (name === "theme") {
+      if (window.featureOn && !window.featureOn("themes")) { addMessage("bot", "Colour themes are switched off right now."); return; }
       const themeButton = document.getElementById("themeBtn");
       if (themeButton) themeButton.click();
       addMessage("bot", "Colour changed.");

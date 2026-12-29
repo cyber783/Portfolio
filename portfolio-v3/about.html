@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About | Kaushal Rana</title>
+  <meta name="description" content="About Kaushal Rana: introduction, skills, goals, education, certifications and contact.">
+  <meta property="og:title" content="About | Kaushal Rana">
+  <meta property="og:description" content="About Kaushal Rana: introduction, skills, goals, education, certifications and contact.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://cyber783.github.io/Portfolio/og-image.png">
+  <meta property="og:url" content="https://cyber783.github.io/Portfolio/about.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>#bootScreen{display:none}.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body data-page="about">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="scrollProgress"></div>
+  <canvas id="matrixRain"></canvas>
+
+  <header class="cyb">
+    <a href="index.html" class="logo" data-tap>&lt;ECKR/&gt;</a>
+    <button id="menuBtn" class="menu-btn" aria-label="Open menu">☰</button>
+    <nav id="navLinks" class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="resume.html" class="resume-link">Resume</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <img id="heroPhoto" class="hero-photo" src="photo.jpg" alt="Kaushal Rana" hidden>
+      <h1 class="glitch" data-text="About me">About me</h1>
+      <p class="tagline">Who I am, what I can do and where I'm heading.</p>
+      <p><a href="resume.html" class="btn btn-small resume-link">View Resume</a></p>
+    </section>
+
+    <section id="about" class="reveal">
+      <h2>About &amp; Skills</h2>
+      <div id="aboutContent">
+        <p>I'm Kaushal Rana, known online as Cyber, a BCA student based in Hazaribagh, Jharkhand. I work in ethical hacking, security analysis and network operations, with hands-on experience in intrusion detection, incident response and web application testing. I also enjoy graphic design and web development.</p>
+        <p>I'm passionate about artificial intelligence, cyber security, robotics and software development. I keep learning programming, AI, electronics and automation to understand how technology works and to build useful real-world solutions.</p>
+      </div>
+
+      <h3 id="skills">Skills</h3>
+      <div class="skill-groups">
+          <div><h4>Security</h4><ul id="toolsList"><li>Burp Suite</li><li>OWASP ZAP</li><li>Ettercap</li><li>SET</li><li>Nuclei</li><li>macchanger</li><li>Autopsy</li><li>Maltego</li></ul></div>
+          <div><h4>Languages &amp; Data</h4><ul id="languagesList"><li>Python</li><li>C / C++</li><li>Java</li><li>SQL</li><li>VB.NET</li><li>Pandas</li><li>NumPy</li><li>Matplotlib</li><li>Excel</li></ul></div>
+          <div><h4>Web</h4><ul id="webList"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></div>
+          <div><h4>Platforms</h4><ul id="platformsList"><li>Kali Linux</li><li>Linux shell scripting</li><li>Git &amp; GitHub</li><li>Firebase</li><li>SQL Server</li></ul></div>
+      </div>
+      <div id="skillProof" class="skill-proof" aria-live="polite"></div>
+      <p class="proj-meta" id="aboutNote">I also speak English and Hindi. Outside tech, I sketch, paint and shoot macro nature photography.</p>
+
+      <h3>Projects using these skills</h3>
+      <div id="miniProjects" class="mini-projects"></div>
+      <p><a href="projects.html">See every project in detail &rarr;</a></p>
+    </section>
+
+    <section id="goals" class="reveal">
+      <h2>Goals</h2>
+      <ul class="goal-list" id="goalList">
+        <li>Become a skilled technology developer.</li>
+        <li>Turn creative ideas into practical projects.</li>
+        <li>Contribute to the future of AI and robotics.</li>
+      </ul>
+    </section>
+
+    <section id="education" class="reveal">
+      <h2>Education &amp; Experience</h2>
+      <div id="experienceList">
+      <article>
+        <h3>Ethical Hacking &mdash; Hackingflix &amp; Deepak Cyber Solution</h3>
+        <ul class="proj-details">
+          <li>Identified and exploited common web vulnerabilities, including SQL injection and XSS, during assessments.</li>
+          <li>Practised bug bounty method: scope analysis and responsible disclosure of high-severity findings.</li>
+          <li>Simulated penetration tests on corporate network environments and recommended fixes.</li>
+        </ul>
+      </article>
+      <article><h3>Bachelor of Computer Applications (BCA)</h3><p class="cert-meta">Final year</p></article>
+      <article><h3>Advanced Diploma in Computer Applications</h3></article>
+      </div>
+    </section>
+
+    <section id="certifications" class="reveal">
+      <h2>Certifications</h2>
+      <div id="certsList" class="certs-list">
+        <article class="cert-item">
+          <h3>Ethical Hacking Training</h3>
+          <p class="cert-meta">Hackingflix &amp; Deepak Cyber Solution</p>
+        </article>
+        <article class="cert-item">
+          <h3>Generative AI coursework</h3>
+          <p class="cert-meta">IBM SkillsBuild (Credly credential)</p>
+        </article>
+        <article class="cert-item">
+          <h3>Certificate of Participation</h3>
+          <p class="cert-meta">UniHack 2026</p>
+        </article>
+      </div>
+      <h3 id="achievementsTitle">Achievements</h3>
+      <ul class="goal-list" id="achievementList">
+        <li>Security tester and website reviewer on <a href="projects.html#vidya">VIDYA</a>, a hackathon project.</li>
+        <li>Took part in UniHack 2026 with team CIPHERStack (<a href="projects.html#unihack">catalog pipeline</a>).</li>
+        <li>Built and flew the <a href="projects.html#drone">AirMouse FPV drone</a>.</li>
+        <li>Drafted a research paper and presentation on the Indian Knowledge System and the Sustainable Development Goals.</li>
+      </ul>
+    </section>
+
+    <section id="contact" class="reveal">
+      <h2>Contact</h2>
+      <p id="contactLinks">
+        <a href="mailto:kaushalrana5160@gmail.com">kaushalrana5160@gmail.com</a> |
+        <a href="https://www.linkedin.com/in/kaushal-rana-55958b327" target="_blank" rel="noopener">LinkedIn</a> |
+        <a href="https://github.com/cyber783" target="_blank" rel="noopener">GitHub</a>
+      </p>
+      <h3>Or send a message directly</h3>
+      <form id="contactForm" class="contact-form">
+        <div class="hp-field" aria-hidden="true"><label for="contactWebsite">Leave this empty</label><input type="text" id="contactWebsite" tabindex="-1" autocomplete="off"></div>
+        <label for="contactName">Name</label>
+        <input type="text" id="contactName" maxlength="100" autocomplete="name" required>
+        <label for="contactEmail">Email</label>
+        <input type="email" id="contactEmail" maxlength="200" autocomplete="email" required>
+        <label for="contactMessage">Message</label>
+        <textarea id="contactMessage" rows="4" maxlength="3000" required></textarea>
+        <button type="submit" class="btn">Send Message</button>
+        <p id="contactStatus" class="contact-status" role="status" hidden></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; <span id="year">2026</span> Kaushal Rana. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="data.js"></script>
+  <script src="features.js"></script>
+  <script src="render.js"></script>
+  <script src="projects.js"></script>
+  <script src="play.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="analytics-track.js"></script>
+  <script type="module" src="content-loader.js"></script>
+  <script type="module" src="contact-form.js"></script>
+</body>
+</html>

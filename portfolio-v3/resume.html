@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume | Kaushal Rana</title>
+  <meta name="description" content="Resume of Kaushal Rana: skills, education, projects and certifications.">
+  <meta property="og:title" content="Resume | Kaushal Rana">
+  <meta property="og:description" content="Resume of Kaushal Rana: skills, education, projects and certifications.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://cyber783.github.io/Portfolio/og-image.png">
+  <meta property="og:url" content="https://cyber783.github.io/Portfolio/resume.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>#bootScreen{display:none}.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body data-page="resume">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div id="scrollProgress"></div>
+  <canvas id="matrixRain"></canvas>
+
+  <header class="cyb">
+    <a href="index.html" class="logo" data-tap>&lt;ECKR/&gt;</a>
+    <button id="menuBtn" class="menu-btn" aria-label="Open menu">☰</button>
+    <nav id="navLinks" class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="resume.html" class="resume-link" aria-current="page">Resume</a>
+    </nav>
+  </header>
+
+  <main id="main" class="resume-page">
+    <div class="resume-actions">
+      <span id="pdfUploads"></span>
+      <a id="pdfFallback" class="btn" hidden>Download PDF</a>
+      <button type="button" id="printBtn" class="btn btn-outline">Print / Save as PDF</button>
+    </div>
+    <p id="pdfStatus" class="resume-status" role="status"></p>
+    <div id="cv" class="cv"></div>
+    <p id="resumeOff" class="resume-status" hidden>The resume isn't public right now. Please ask for it by email.</p>
+    <noscript><p>Turn on JavaScript to see the resume.</p></noscript>
+  </main>
+
+  <footer>
+    <p>&copy; <span id="year">2026</span> Kaushal Rana. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="data.js"></script>
+  <script src="features.js"></script>
+  <script src="resume.js"></script>
+  <script src="play.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="analytics-track.js"></script>
+  <script type="module" src="content-loader.js"></script>
+  <script type="module" src="resume-files.js"></script>
+</body>
+</html>

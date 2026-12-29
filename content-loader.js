@@ -59,6 +59,12 @@ async function loadLiveContent() {
     section("goals", (s) => { if (usable(s, s.items)) data.goals = s.items.map(String); }),
     section("experience", (s) => { if (usable(s, s.items)) data.experience = s.items; }),
     section("achievements", (s) => { if (usable(s, s.items)) data.achievements = s.items.map(String); }),
+    section("features", (s) => {
+      data.features = {
+        off: Array.isArray(s.off) ? s.off.map(String) : [],
+        custom: Array.isArray(s.custom) ? s.custom : []
+      };
+    }),
     section("answers", (s) => { if (Array.isArray(s.items)) data.answers = s.items; }),
     certs(),
     projects()

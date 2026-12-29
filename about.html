@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="style.css">
   <noscript><style>#bootScreen{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
-<body>
+<body data-page="about">
   <a href="#main" class="skip-link">Skip to content</a>
   <div id="scrollProgress"></div>
   <canvas id="matrixRain"></canvas>
@@ -27,6 +27,7 @@
       <a href="index.html">Home</a>
       <a href="about.html" aria-current="page">About</a>
       <a href="projects.html">Projects</a>
+      <a href="resume.html" class="resume-link">Resume</a>
     </nav>
   </header>
 
@@ -35,7 +36,7 @@
       <img id="heroPhoto" class="hero-photo" src="photo.jpg" alt="Kaushal Rana" hidden>
       <h1 class="glitch" data-text="About me">About me</h1>
       <p class="tagline">Who I am, what I can do and where I'm heading.</p>
-      <p><a id="resumeBtn" href="Kaushal_Rana_Resume.pdf" class="btn btn-small" target="_blank" rel="noopener" hidden>Download Resume</a></p>
+      <p><a href="resume.html" class="btn btn-small resume-link">View Resume</a></p>
     </section>
 
     <section id="about" class="reveal">
@@ -138,6 +139,7 @@
 
   <script src="script.js"></script>
   <script src="data.js"></script>
+  <script src="features.js"></script>
   <script src="render.js"></script>
   <script src="projects.js"></script>
   <script src="play.js"></script>

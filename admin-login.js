@@ -7,7 +7,7 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth, signInWithEmailAndPassword, onAuthStateChanged
+  initializeAuth, browserSessionPersistence, signInWithEmailAndPassword, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const loginForm = document.getElementById("loginForm");
@@ -19,7 +19,8 @@ if (!window.FIREBASE_READY) {
   loginForm.querySelector("button").disabled = true;
 } else {
   const app = initializeApp(window.FIREBASE_CONFIG);
-  const auth = getAuth(app);
+  // Sign-in lasts only for this tab: close it and you're signed out.
+  const auth = initializeAuth(app, { persistence: browserSessionPersistence });
 
   // Already signed in (e.g. you came back to this page with an active
   // session)? Skip straight to the dashboard instead of showing the form.

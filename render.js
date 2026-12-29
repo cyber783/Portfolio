@@ -26,9 +26,6 @@
     const photo = byId("heroPhoto");
     const photoUrl = safeUrl(p.photoUrl);
     if (photo && photoUrl && photo.getAttribute("src") !== photoUrl) photo.src = photoUrl;
-    const resume = byId("resumeBtn");
-    const resumeUrl = safeUrl(p.resumeUrl);
-    if (resume && resumeUrl) { resume.href = resumeUrl; resume.hidden = false; }
 
     fill("aboutContent", data.about.map((para) => makeEl("p", "", para)));
     text("aboutNote", data.aboutNote);

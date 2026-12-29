@@ -106,13 +106,7 @@ if (reduceMotion) {
   revealEls.forEach((el) => revealObserver.observe(el));
 }
 
-// ===== RESUME + PHOTO (shown only when the files really exist) =====
-const resumeBtn = document.getElementById("resumeBtn");
-if (resumeBtn) {
-  fetch(resumeBtn.getAttribute("href"), { method: "HEAD" })
-    .then((res) => { if (res.ok) resumeBtn.hidden = false; })
-    .catch(() => {});
-}
+// ===== PHOTO (shown only when the file really exists) =====
 const heroPhoto = document.getElementById("heroPhoto");
 if (heroPhoto) {
   const showPhoto = () => { if (heroPhoto.naturalWidth) heroPhoto.hidden = false; };

@@ -346,7 +346,7 @@
     const text = question.trim();
     if (!text) return;
     // Secret door: type /admin to open the sign-in page.
-    if (text.toLowerCase() === "/admin") { location.href = "admin.html"; return; }
+    if (text.toLowerCase() === "/admin") { window.openAdmin(); return; }
     if (terminal) { runCommand(text); return; }
     addMessage("user", text);
     if (/\b(play|game|quiz)\b/i.test(text)) { startGame(); return; }

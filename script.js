@@ -124,6 +124,10 @@ if (document.body.hasAttribute("data-admin") && window.top !== window.self) {
 }
 
 // ===== SECRET WAYS INTO THE ADMIN SIGN-IN =====
+window.openAdmin = () => {
+  try { sessionStorage.setItem("door", "open"); } catch (e) {}
+  location.href = "admin.html";
+};
 // Tap the <ECKR/> logo 5 times quickly, or press Ctrl + Alt + A.
 // These only open the sign-in page. The real lock is your password plus
 // the database rules, so finding the secret gets a stranger nowhere.
@@ -135,7 +139,7 @@ if (tapLogo) {
     e.preventDefault();
     clearTimeout(tapTimer);
     taps += 1;
-    if (taps >= 5) { taps = 0; location.href = "admin.html"; return; }
+    if (taps >= 5) { taps = 0; window.openAdmin(); return; }
     tapTimer = setTimeout(() => {
       taps = 0;
       const href = tapLogo.getAttribute("href");
@@ -147,7 +151,7 @@ if (tapLogo) {
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.altKey && e.code === "KeyA") {
     e.preventDefault();
-    location.href = "admin.html";
+    window.openAdmin();
   }
 });
 

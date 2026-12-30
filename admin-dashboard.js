@@ -256,7 +256,7 @@ if (!window.FIREBASE_READY) {
       defaults: () => ({ ...DEF.profile }),
       fields: [["kicker", "Small line above your name"], ["name", "Name"], ["role", "Job title"], ["pitch", "Short intro", "area"],
         ["location", "Location (the assistant uses this)"], ["spoken", "Languages you speak"], ["interests", "Interests", "area"],
-        ["photoUrl", "Photo link (optional; or add photo.jpg to GitHub)"], ["resumeUrl", "Resume link (optional; uploading a PDF in the Features tab is easier)"]] },
+        ["photoUrl", "Photo link (optional; add photo.jpg to GitHub, then type photo.jpg here)"], ["resumeUrl", "Resume link (optional; uploading a PDF in the Features tab is easier)"]] },
     { doc: "about", title: "About me",
       defaults: () => ({ paragraphs: DEF.about, note: DEF.aboutNote }),
       fields: [["paragraphs", "Paragraphs (leave a blank line between them)", "paras"], ["note", "Small line under your skills", "area"]] },

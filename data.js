@@ -28,7 +28,7 @@ window.SITE_DATA = {
   contact: {
     email: "kaushalrana5160@gmail.com",
     linkedin: "https://www.linkedin.com/in/kaushal-rana-55958b327",
-    github: "https://github.com/cyber783"
+    github: "https://github.com/kaushalrana7"
   },
 
   goals: [
@@ -102,7 +102,7 @@ window.SITE_DATA = {
       ],
       tech: "HTML, CSS, JavaScript, Firebase Auth, Firestore, GitHub Pages",
       role: "Chose the features, set up Firebase and deployed it, with AI assistance",
-      links: [{ url: "https://github.com/cyber783/Portfolio", text: "GitHub" }],
+      links: [{ url: "https://github.com/kaushalrana7/Portfolio", text: "GitHub" }],
       keywords: ["portfolio", "this website", "this site", "dashboard"]
     },
     {

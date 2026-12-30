@@ -76,8 +76,26 @@ if (canvas) {
 const menuBtn = document.getElementById("menuBtn");
 const navLinks = document.getElementById("navLinks");
 if (menuBtn && navLinks) {
-  menuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
-  navLinks.addEventListener("click", () => navLinks.classList.remove("open"));
+  const closeMenu = () => {
+    navLinks.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  };
+  menuBtn.addEventListener("click", () => {
+    const isOpen = navLinks.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(isOpen));
+  });
+  navLinks.addEventListener("click", (event) => {
+    if (event.target.closest("a")) closeMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeMenu();
+      menuBtn.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!navLinks.contains(event.target) && !menuBtn.contains(event.target)) closeMenu();
+  });
 }
 
 // ===== SCROLL PROGRESS BAR (every page) =====

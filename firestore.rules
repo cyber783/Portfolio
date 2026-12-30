@@ -38,8 +38,12 @@ service cloud.firestore {
         && isText(request.resource.data.device, 20)
         && isText(request.resource.data.browser, 20)
         && isText(request.resource.data.language, 70)
-        && request.resource.data.screenWidth is number
-        && request.resource.data.screenHeight is number
+        && request.resource.data.screenWidth is int
+        && request.resource.data.screenWidth >= 0
+        && request.resource.data.screenWidth <= 10000
+        && request.resource.data.screenHeight is int
+        && request.resource.data.screenHeight >= 0
+        && request.resource.data.screenHeight <= 10000
         && request.resource.data.timestamp == request.time;
       allow read, update, delete: if isOwner();
     }
@@ -64,8 +68,9 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(
           ['name', 'email', 'message', 'read', 'timestamp'])
         && isText(request.resource.data.name, 200)
-        && isText(request.resource.data.email, 400)
-        && isText(request.resource.data.message, 6000)
+        && isText(request.resource.data.email, 200)
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+$')
+        && isText(request.resource.data.message, 3000)
         && request.resource.data['read'] == false
         && request.resource.data.timestamp == request.time;
       allow read, update, delete: if isOwner();

@@ -1,15 +1,12 @@
+# Dependencies and local environments
+node_modules/
 .venv/
-.env
 __pycache__/
+.env
+.env.*
+!.env.example
 
-requirements.txt
-node_modules
-node_modules
-
-requirements.txt
-
-SETUP-GUIDE.txt
-
-SETUP-GUIDE.txt
-
-SETUP-GUIDE.txt
+# Local editor / OS files
+.DS_Store
+Thumbs.db
+.vscode/

@@ -6,7 +6,36 @@ __pycache__/
 .env.*
 !.env.example
 
+
 # Local editor / OS files
 .DS_Store
 Thumbs.db
 .vscode/
+
+requirements.txt
+node_modules
+node_modules
+
+requirements.txt
+# Dependencies and local environments
+node_modules/
+.venv/
+__pycache__/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local editor / OS files
+.DS_Store
+Thumbs.db
+.vscode/
+
+
+SETUP-GUIDE.txt
+
+SETUP-GUIDE.txt
+
+SETUP-GUIDE.txt
+

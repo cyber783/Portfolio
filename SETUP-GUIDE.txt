@@ -92,13 +92,14 @@ The game's questions are the ROUNDS list in assistant.js.
 
 E) WHAT "SECURE" CAN AND CANNOT MEAN
 ------------------------------------------------------------
-- Anyone can VIEW and copy the public pages' code. No website can stop
-  that. Never put passwords or private details in these files.
-- They CANNOT change your live site or read your messages without your
-  GitHub or dashboard login.
-- Turn on two-factor authentication for GitHub and for your Google
-  account. These matter most.
-
+- Anyone can VIEW and copy the public website's code.
+- Never put passwords, private keys or sensitive personal details
+  in public website files.
+- Firebase access is controlled by Firestore security rules.
+  Incorrect rules can expose data even if the dashboard has a login.
+- GitHub repository permissions control who can change the live site.
+- Turn on two-factor authentication for GitHub and Google.
+- Review Firebase Authentication users and Firestore rules regularly.
 
 F) FIRST-TIME FIREBASE SETUP (only for a new project)
 ------------------------------------------------------------

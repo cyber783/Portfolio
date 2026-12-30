@@ -803,7 +803,6 @@ header .theme-btn { margin-left: 0; }
 .admin-card input[type="file"] { max-width: 100%; }
 .admin-project-row input[type="file"] { display: block; margin-top: 6px; }
 
-
 /* ===== HYBRID PORTFOLIO REFRESH ===== */
 :root {
   --bg: #0a1118;
